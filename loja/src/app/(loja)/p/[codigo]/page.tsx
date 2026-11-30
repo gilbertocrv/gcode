@@ -5,6 +5,7 @@ import { precoTexto } from "@/lib/format";
 import { Ajuda, Prateleira, Trilha } from "@/components/loja/Blocos";
 import ProdutoCard from "@/components/loja/ProdutoCard";
 import TabelaAtacado from "@/components/loja/TabelaAtacado";
+import TabelaPortaCopos from "@/components/loja/TabelaPortaCopos";
 
 export const revalidate = 60;
 export async function generateStaticParams() {
@@ -53,6 +54,7 @@ export default async function ProdutoPorCodigo({ params }: Props) {
           <p style={{ fontSize: 13, color: "var(--soft)", textAlign: "center", marginTop: 8 }}>Código {p.codigo}</p>
         </div>
         {/chaveiro/i.test(p.titulo) && p.categoria !== "util" && <TabelaAtacado titulo="Preço por quantidade" />}
+        {p.slug === "porta-copos-cortica" && <TabelaPortaCopos />}
         {parecidos.length > 0 && <Prateleira titulo="Veja também" href={cat ? `/c/${cat.slug}` : undefined} produtos={parecidos} />}
         <Ajuda />
       </div>
