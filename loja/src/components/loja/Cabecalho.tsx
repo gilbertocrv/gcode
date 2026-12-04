@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import type { Menu } from "@/lib/catalogo";
+import { ehAtelie, type Menu } from "@/lib/catalogo";
 import { useCarrinho } from "./Carrinho";
 
 const Ico = {
@@ -59,7 +59,7 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
 
   const busca = (
     <form action="/busca" className="busca" role="search">
-      <input name="q" type="search" placeholder="Buscar: cabo tipo C, relógio, chaveiro…" aria-label="Buscar na loja" />
+      <input name="q" type="search" placeholder="Buscar: relógio, chaveiro, placa, cabo tipo C…" aria-label="Buscar na loja" />
       <button type="submit" aria-label="Buscar">
         <Svg d={Ico.busca} size={20} />
       </button>
@@ -68,7 +68,7 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
 
   return (
     <>
-      <div className="topo">Entrega para todo o Brasil · Pix ou cartão · Retire grátis em Caravelas</div>
+      <div className="topo">Personalizados com prévia antes de produzir · Pix ou cartão · Envio para todo o Brasil</div>
       <header className="cab">
         <div className="wrap cab-in">
           <button className="ib so-m" type="button" aria-label="Abrir menu" aria-expanded={aberto} onClick={() => setAberto(true)}>
@@ -105,10 +105,11 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
                 {destaque.nome}
               </Link>
             )}
-            {menu.departamentos.map((d) => {
+            {menu.departamentos.map((d, i, arr) => {
               const temSub = d.categorias.length + d.colecoes.length > 0;
+              const primeiroRapido = !ehAtelie(d) && (i === 0 || ehAtelie(arr[i - 1]));
               return (
-                <div key={d.slug} className="dep-w">
+                <div key={d.slug} className={`dep-w ${ehAtelie(d) ? "" : "rapido"} ${primeiroRapido ? "sep" : ""}`}>
                   {temSub ? (
                     <button
                       type="button"
@@ -178,9 +179,15 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
             <Link className="g-item" href="/c/todos">
               Catálogo completo
             </Link>
-            {menu.departamentos.map((d) => {
+            {menu.departamentos.map((d, i, arr) => {
               const temSub = d.categorias.length + d.colecoes.length > 0;
-              return temSub ? (
+              const titulo =
+                i === 0 && ehAtelie(d) ? (
+                  <p className="g-t">Ateliê · personalizados</p>
+                ) : !ehAtelie(d) && (i === 0 || ehAtelie(arr[i - 1])) ? (
+                  <p className="g-t">Pronta entrega e serviços</p>
+                ) : null;
+              const item = temSub ? (
                 <details key={d.slug} className="g-dep">
                   <summary className="g-item">
                     {d.nome}
@@ -204,6 +211,12 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
                 <Link key={d.slug} className="g-item" href={hrefDep(d)}>
                   {d.nome}
                 </Link>
+              );
+              return (
+                <div key={d.slug}>
+                  {titulo}
+                  {item}
+                </div>
               );
             })}
             <Link className="g-item" href="/politicas">

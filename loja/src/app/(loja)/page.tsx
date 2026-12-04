@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getMenu, getProdutos } from "@/lib/catalogo";
+import { ehAcessorio, ehAtelie, getMenu, getProdutos, WHATSAPP } from "@/lib/catalogo";
 import { fotoUrl } from "@/lib/format";
 import type { Produto } from "@/lib/types";
 import { Ajuda, Prateleira } from "@/components/loja/Blocos";
@@ -8,36 +8,64 @@ import { Ajuda, Prateleira } from "@/components/loja/Blocos";
 export const revalidate = 60;
 
 const capa = (p?: Produto) => (p ? fotoUrl([...p.produto_imagens].sort((a, b) => a.ordem - b.ordem)[0]) : null);
+const primeiraFoto = (lista: Produto[]) => capa(lista.find((p) => p.foto_real) ?? lista[0]);
 
 export default async function Home() {
-  const [menu, produtos] = await Promise.all([getMenu(), getProdutos()]);
-  const mosaico = produtos.filter((p) => p.foto_real).slice(0, 5);
-  const porTag = (t: string) => produtos.filter((p) => p.tags?.includes(t));
+  const [menu, todos] = await Promise.all([getMenu(), getProdutos()]);
+  // O Ateliê (personalizados) é a vitrine principal; acessórios ficam numa faixa própria no fim.
+  const atelie = todos.filter((p) => !ehAcessorio(p));
+  const acessorios = todos.filter(ehAcessorio);
+  const depsAtelie = menu.departamentos.filter(ehAtelie);
+  const assistencia = menu.departamentos.find((d) => d.slug === "assist");
+
+  const porTag = (t: string) => atelie.filter((p) => p.tags?.includes(t));
   const destaque = menu.colecoes.find((c) => c.destaque);
-  const destaques = produtos.filter((p) => p.destaque || p.foto_real);
-  const novidades = [...produtos].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "")).slice(0, 8);
+  const ocasioes = menu.colecoes.filter((c) => porTag(c.slug).length > 0);
+  const mosaico = atelie.filter((p) => p.foto_real).sort((a, b) => Number(b.destaque) - Number(a.destaque)).slice(0, 5);
+  const procurados = atelie.filter((p) => p.destaque);
+  const novidades = [...atelie].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "")).slice(0, 8);
+  const zap = (t: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 
   return (
     <>
       <section className="band hero-b">
         <div className="wrap hero">
           <div>
-            <h1>Peças a laser, presentes e acessórios — do seu jeito</h1>
+            <p className="sobre-t">Ateliê G-Code · laser e impressão 3D</p>
+            <h1>Presentes e peças personalizadas, feitas na nossa bancada</h1>
             <p>
-              Decoração, relógios, chaveiros, kits de festa e placas cortados e gravados a laser, mais acessórios de celular a
-              pronta entrega. Escolha, pague por Pix ou cartão e receba em casa.
+              Relógios, placas, chaveiros, lembrancinhas e kits com o nome, a foto ou a marca que você quiser. Antes de produzir, você
+              recebe a prévia e aprova.
             </p>
+            <div className="hero-cta">
+              {destaque ? (
+                <Link className="cta" href={`/colecao/${destaque.slug}`}>
+                  Ver presentes de {destaque.nome.replace(/\s*\d{4}$/, "")}
+                </Link>
+              ) : (
+                <Link className="cta" href="/c/todos">
+                  Ver o catálogo
+                </Link>
+              )}
+              <a className="cta2" href={zap("Olá, G-Code! Queria um orçamento de uma peça personalizada: ")} target="_blank" rel="noopener">
+                Pedir orçamento no WhatsApp
+              </a>
+            </div>
             <div className="chips0">
-              <span>Nome e tema do seu jeito</span>
-              <span>Entrega para todo o Brasil</span>
-              <span>Retire grátis em Caravelas</span>
+              <span>Prévia antes de produzir</span>
+              <span>Pix ou cartão</span>
+              <span>Envio para todo o Brasil</span>
             </div>
           </div>
           <div className="mosaic">
             {mosaico.map((p) => {
               const src = capa(p);
-              // eslint-disable-next-line @next/next/no-img-element
-              return src ? <img key={p.id} src={src} alt={p.titulo} /> : null;
+              return src ? (
+                <Link key={p.id} href={`/p/${p.codigo}`} aria-label={p.titulo}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={p.titulo} />
+                </Link>
+              ) : null;
             })}
           </div>
         </div>
@@ -45,22 +73,49 @@ export default async function Home() {
 
       <main className="band" style={{ paddingTop: 10 }}>
         <div className="wrap">
+          {ocasioes.length > 0 && (
+            <section>
+              <div className="sec">
+                <h2>Presente para quem?</h2>
+                <p>Ideias separadas por ocasião</p>
+              </div>
+              <div className="ocasioes">
+                {ocasioes.map((c) => {
+                  const src = primeiraFoto(porTag(c.slug));
+                  return (
+                    <Link key={c.slug} href={`/colecao/${c.slug}`} className={`oc ${c.destaque ? "quente" : ""}`}>
+                      <span className="oc-pic">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {src && <img src={src} alt="" loading="lazy" />}
+                      </span>
+                      <b>{c.nome}</b>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {destaque && (
+            <Prateleira titulo={destaque.nome} sub={destaque.descricao ?? undefined} href={`/colecao/${destaque.slug}`} produtos={porTag(destaque.slug)} />
+          )}
+
           <section>
             <div className="sec">
-              <h2>Departamentos</h2>
+              <h2>Ateliê</h2>
+              <p>Tudo feito sob encomenda, do seu jeito</p>
             </div>
             <div className="deps-grid">
-              {menu.departamentos.map((d) => {
-                const doDep = produtos.filter(
+              {depsAtelie.map((d) => {
+                const doDep = atelie.filter(
                   (p) => d.categorias.some((c) => c.slug === p.categoria) || d.colecoes.some((c) => p.tags?.includes(c.slug)),
                 );
-                const src = capa(doDep.find((p) => p.foto_real) ?? doDep[0]);
-                const vazio = !d.link && doDep.length === 0;
+                const src = primeiraFoto(doDep);
                 return (
                   <Link key={d.slug} href={d.link ?? `/c/${d.slug}`} className="dep-tile">
                     <div className="dep-pic">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {src ? <img src={src} alt="" loading="lazy" /> : <span>{vazio ? "Em breve" : d.nome}</span>}
+                      {src ? <img src={src} alt="" loading="lazy" /> : <span>{d.nome}</span>}
                     </div>
                     <div className="dep-txt">
                       <b>{d.nome}</b>
@@ -72,11 +127,32 @@ export default async function Home() {
             </div>
           </section>
 
-          {destaque && (
-            <Prateleira titulo={destaque.nome} sub={destaque.descricao ?? undefined} href={`/colecao/${destaque.slug}`} produtos={porTag(destaque.slug)} />
-          )}
-          <Prateleira titulo="Queridinhos" sub="Peças que já saíram da nossa bancada" href="/c/todos" produtos={destaques} />
-          <Prateleira titulo="Abrolhos e mar" sub="Jubarte, veleiros e ondas" href="/colecao/abrolhos" produtos={porTag("abrolhos")} />
+          <Prateleira titulo="Mais procurados" sub="As peças que mais saem da bancada" href="/c/todos" produtos={procurados} />
+
+          <section className="passos" aria-labelledby="como-pers">
+            <div className="sec">
+              <h2 id="como-pers">Como funciona a personalização</h2>
+            </div>
+            <ol>
+              <li>
+                <b>Escolha a peça</b>
+                <span>Toque em “Quero este” ou chame no WhatsApp com a sua ideia.</span>
+              </li>
+              <li>
+                <b>Mande os detalhes</b>
+                <span>Nome, data, foto ou logo. Não tem arte? A gente cria.</span>
+              </li>
+              <li>
+                <b>Aprove a prévia</b>
+                <span>Você vê como vai ficar antes de produzirmos. Dois ajustes estão incluídos.</span>
+              </li>
+              <li>
+                <b>Receba</b>
+                <span>Produzimos no prazo do anúncio e enviamos, ou você retira na loja.</span>
+              </li>
+            </ol>
+          </section>
+
           <Prateleira titulo="Novidades" produtos={novidades} />
 
           <p style={{ marginTop: 28 }}>
@@ -85,7 +161,44 @@ export default async function Home() {
             </Link>
           </p>
 
-          <Ajuda />
+          {(acessorios.length > 0 || assistencia) && (
+            <section className="rapida" aria-labelledby="rapida-t">
+              <div className="sec">
+                <h2 id="rapida-t">Também na loja: pronta entrega e assistência</h2>
+                <p>Para levar hoje, sem personalização</p>
+              </div>
+              <div className="rapida-in">
+                {acessorios.length > 0 && (
+                  <Link href="/c/tec" className="rapida-card">
+                    <span className="rapida-pic">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {primeiraFoto(acessorios) && <img src={primeiraFoto(acessorios)!} alt="" loading="lazy" />}
+                    </span>
+                    <span>
+                      <b>Acessórios</b>
+                      <small>Cabos, fones, pilhas e utilidades. {acessorios.length} itens a pronta entrega.</small>
+                    </span>
+                  </Link>
+                )}
+                {assistencia && (
+                  <Link href={assistencia.link ?? "/assistencia"} className="rapida-card">
+                    <span className="rapida-pic ico" aria-hidden="true">
+                      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="4" width="18" height="12" rx="2" />
+                        <path d="M8 20h8M12 16v4" />
+                      </svg>
+                    </span>
+                    <span>
+                      <b>{assistencia.nome}</b>
+                      <small>{assistencia.descricao}</small>
+                    </span>
+                  </Link>
+                )}
+              </div>
+            </section>
+          )}
+
+          <Ajuda passos={false} />
         </div>
       </main>
     </>

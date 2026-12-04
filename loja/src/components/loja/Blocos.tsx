@@ -48,7 +48,7 @@ export function Chips({ itens, ativo }: { itens: { slug: string; nome: string; h
   );
 }
 
-export function Ajuda() {
+export function Ajuda({ passos = true }: { passos?: boolean } = {}) {
   return (
     <>
       <div className="ask">
@@ -72,6 +72,7 @@ export function Ajuda() {
           </a>
         </div>
       </div>
+      {passos && (
       <div className="how" id="como-comprar">
         <div>
           <b>1. Escolha</b>
@@ -86,6 +87,7 @@ export function Ajuda() {
           <span>Você recebe o número do pedido e vê cada etapa, da produção ao envio.</span>
         </div>
       </div>
+      )}
     </>
   );
 }

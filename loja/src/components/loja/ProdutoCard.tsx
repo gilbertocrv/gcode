@@ -16,21 +16,31 @@ export default function ProdutoCard({ p }: { p: Produto }) {
   return (
     <article className={`card ${q ? "on" : ""}`}>
       <div className="pic">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {img && <img src={img} alt={p.titulo} loading="lazy" />}
-        <span className={`tag ${p.foto_real ? "" : "p"}`}>{p.foto_real ? "foto real" : "prévia"}</span>
+        {p.codigo ? (
+          <a href={`/p/${p.codigo}`} tabIndex={-1} aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {img && <img src={img} alt="" loading="lazy" />}
+          </a>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          img && <img src={img} alt={p.titulo} loading="lazy" />
+        )}
+        <span className={`tag ${p.foto_real ? "" : "p"}`}>{p.foto_real ? "foto real" : "imagem ilustrativa"}</span>
       </div>
       <div className="body">
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span className={`st ${esgotado ? "vendido" : p.status}`}>{esgotado ? "Esgotado" : STATUS_LABEL[p.status]}</span>
           {p.dimensoes && <span style={{ fontSize: 13, color: "var(--soft)" }}>{p.dimensoes}</span>}
+
         </div>
-        <h3>{p.titulo}</h3>
+        <h3>{p.codigo ? <a className="tit-link" href={`/p/${p.codigo}`}>{p.titulo}</a> : p.titulo}</h3>
+        {p.status === "sob_encomenda" && p.prazo_producao_dias ? (
+          <p className="prazo">Pronto em até {p.prazo_producao_dias} dias úteis</p>
+        ) : null}
         {(p.marca || p.compatibilidade) && (
           <p style={{ fontSize: 13 }}>{[p.marca, p.compatibilidade].filter(Boolean).join(" · ")}</p>
         )}
-        {p.descricao && <p>{p.descricao}</p>}
-        {p.tecnica && <p style={{ fontSize: 13 }}>{p.tecnica}</p>}
+        {p.descricao && <p className="desc">{p.descricao}</p>}
         {p.personalizacao_url && (
           <a className="mk" href={p.personalizacao_url} target={p.personalizacao_url.includes("wa.me") ? "_blank" : undefined} rel="noopener">
             {p.personalizacao_url.includes("wa.me") ? "Personalizar com nome e data no WhatsApp →" : "Crie o seu agora →"}

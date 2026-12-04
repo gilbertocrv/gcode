@@ -1,7 +1,7 @@
 import TabelaAtacado from "@/components/loja/TabelaAtacado";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getMenu, getProdutos } from "@/lib/catalogo";
+import { ehAtelie, getMenu, getProdutos } from "@/lib/catalogo";
 import { Ajuda, Chips, Prateleira, Trilha } from "@/components/loja/Blocos";
 import { Grade } from "@/components/loja/ProdutoCard";
 
@@ -28,15 +28,26 @@ export default async function Pagina({ params }: Props) {
   // Catálogo completo: uma seção por categoria, na ordem do menu
   if (slug === "todos") {
     const cats = menu.departamentos.flatMap((d) => d.categorias);
+    const grupos = [
+      { titulo: "Ateliê · personalizados", deps: menu.departamentos.filter(ehAtelie) },
+      { titulo: "Pronta entrega", deps: menu.departamentos.filter((d) => !ehAtelie(d)) },
+    ];
     return (
       <main className="band" style={{ paddingTop: 16 }}>
         <div className="wrap">
           <Trilha itens={[{ nome: "Catálogo completo" }]} />
           <h1 className="tit">Catálogo completo</h1>
           <Chips itens={cats.map((c) => ({ slug: c.slug, nome: c.nome, href: `/c/${c.slug}` }))} />
-          {cats.map((c) => (
-            <Prateleira key={c.slug} titulo={c.nome} href={`/c/${c.slug}`} max={99} produtos={produtos.filter((p) => p.categoria === c.slug)} />
-          ))}
+          {grupos.map((g) =>
+            g.deps.some((d) => d.categorias.length) ? (
+              <section key={g.titulo}>
+                <h2 className="grupo-t">{g.titulo}</h2>
+                {g.deps.flatMap((d) => d.categorias).map((c) => (
+                  <Prateleira key={c.slug} titulo={c.nome} href={`/c/${c.slug}`} max={99} produtos={produtos.filter((p) => p.categoria === c.slug)} />
+                ))}
+              </section>
+            ) : null,
+          )}
           <Ajuda />
         </div>
       </main>

@@ -46,7 +46,7 @@ export default function Rodape({ menu, whatsapp }: { menu: Menu; whatsapp: strin
         </div>
       </div>
       <div className="wrap rod-pe">
-        © 2026 G-Code. As fotos marcadas como “prévia” são o projeto da peça; as “foto real” já foram feitas.
+        © 2026 G-Code. As fotos marcadas como “imagem ilustrativa” mostram o projeto da peça; as “foto real” já foram feitas.
       </div>
     </footer>
   );

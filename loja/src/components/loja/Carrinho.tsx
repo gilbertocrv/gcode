@@ -70,6 +70,9 @@ export function BarraPedido({ whatsapp }: { whatsapp: string }) {
     "Olá, G-Code! Quero um orçamento:\n" +
     ids.map((id) => `• ${pedido[id]}× ${info[id]?.titulo ?? "produto"}${info[id]?.preco ? ` (${info[id].preco})` : ""}`).join("\n");
 
+  // Sem peças, a barra só ocupa a tela (principalmente no celular): aparece quando o cliente escolhe algo.
+  if (!pecas) return null;
+
   return (
     <div className="bar" role="region" aria-label="Seu pedido">
       <div className="in">

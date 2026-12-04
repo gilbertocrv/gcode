@@ -56,5 +56,11 @@ export function buscar(produtos: Produto[], categorias: Categoria[], q: string) 
   });
 }
 
+/** Departamentos da "loja rápida" (pronta entrega e serviços), separados do Ateliê de personalizados. */
+export const DEPS_RAPIDOS = new Set(["tec", "assist"]);
+export const ehAtelie = (d: { slug: string }) => !DEPS_RAPIDOS.has(d.slug);
+/** Acessório de prateleira (cabo, fone, pilha...): não entra nas vitrines do Ateliê. */
+export const ehAcessorio = (p: Produto) => p.tipo === "tiragem";
+
 export const prontaEntrega = (p: Produto) =>
   p.status === "disponivel" && (!p.controla_estoque || p.estoque > 0);
