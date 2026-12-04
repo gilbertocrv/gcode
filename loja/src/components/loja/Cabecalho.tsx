@@ -68,7 +68,7 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
 
   return (
     <>
-      <div className="topo">Personalizados com prévia antes de produzir · Pix ou cartão · Envio para todo o Brasil</div>
+      <div className="topo">Loja online 24h · Loja física seg a sáb, 7h às 9h · Pix ou cartão · Envio para todo o Brasil</div>
       <header className="cab">
         <div className="wrap cab-in">
           <button className="ib so-m" type="button" aria-label="Abrir menu" aria-expanded={aberto} onClick={() => setAberto(true)}>
