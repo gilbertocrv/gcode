@@ -11,6 +11,8 @@ export default function ProdutoCard({ p }: { p: Produto }) {
   const q = pedido[p.id] ?? 0;
   const vendido = p.status === "vendido";
   const esgotado = p.status === "disponivel" && p.controla_estoque && p.estoque <= 0;
+  // Acessório de prateleira: o cliente reserva no site e retira no horário da loja (ou combina).
+  const pronta = p.tipo === "tiragem" && p.status === "disponivel" && !esgotado;
   const resumo = { id: p.id, titulo: p.titulo, preco: p.preco != null ? precoTexto(p) : "" };
 
   return (
@@ -25,7 +27,15 @@ export default function ProdutoCard({ p }: { p: Produto }) {
           // eslint-disable-next-line @next/next/no-img-element
           img && <img src={img} alt={p.titulo} loading="lazy" />
         )}
-        <span className={`tag ${p.foto_real ? "" : "p"}`}>{p.foto_real ? "foto real" : "imagem ilustrativa"}</span>
+        {img ? (
+          <span className={`tag ${p.foto_real ? "" : "p"}`}>{p.foto_real ? "foto real" : "imagem ilustrativa"}</span>
+        ) : (
+          <span className="sem-foto" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.png" alt="" width={56} height={56} />
+            <small>foto em breve</small>
+          </span>
+        )}
       </div>
       <div className="body">
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -60,10 +70,15 @@ export default function ProdutoCard({ p }: { p: Produto }) {
             </span>
           ) : (
             <button className="add" type="button" onClick={() => muda(resumo, 1)}>
-              Quero este
+              {pronta ? "Reservar" : "Quero este"}
             </button>
           )}
         </div>
+        {pronta && (
+          <p className="prazo" style={{ marginTop: 6 }}>
+            Pronta entrega · reserve e retire seg a sáb, 7h às 9h, ou em horário combinado
+          </p>
+        )}
         {p.ml_url && (
           <a className="ml" href={p.ml_url} target="_blank" rel="noopener">
             Também no Mercado Livre ↗

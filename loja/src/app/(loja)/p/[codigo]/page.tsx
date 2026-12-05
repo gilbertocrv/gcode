@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getMenu, getProdutos, WHATSAPP } from "@/lib/catalogo";
-import { precoTexto } from "@/lib/format";
+import { fotoUrl, precoTexto } from "@/lib/format";
 import { Ajuda, Prateleira, Trilha } from "@/components/loja/Blocos";
 import ProdutoCard from "@/components/loja/ProdutoCard";
 import TabelaAtacado from "@/components/loja/TabelaAtacado";
@@ -23,7 +23,10 @@ async function achar(codigo: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { p } = await achar((await params).codigo);
   if (!p) return { title: "Produto · G-Code" };
-  return { title: `${p.titulo} · ${precoTexto(p)} · G-Code`, description: [p.marca, p.compatibilidade, p.descricao].filter(Boolean).join(" · ") || undefined };
+  const foto = fotoUrl([...p.produto_imagens].sort((a, b) => a.ordem - b.ordem)[0]);
+  const description = [p.marca, p.compatibilidade, p.descricao].filter(Boolean).join(" · ") || undefined;
+  const title = `${p.titulo} · ${precoTexto(p)} · G-Code`;
+  return { title, description, openGraph: { title, description, url: `/p/${p.codigo}`, ...(foto ? { images: [{ url: foto }] } : {}) } };
 }
 
 /** Página aberta pelo QR da etiqueta: o cliente vê preço, detalhes e pode pedir. */

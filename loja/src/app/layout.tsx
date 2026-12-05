@@ -15,9 +15,10 @@ const grotesk = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://gcodecaravelas.com.br"),
-  title: "G-Code · peças a laser sob encomenda",
+  title: "G-Code · presentes e peças personalizadas",
   description:
-    "Organizadores, decoração, chaveiros, kits de festa, quadros de onda sonora e placas para o seu negócio, cortados e gravados a laser.",
+    "Relógios, placas, chaveiros, lembrancinhas, kits e brindes personalizados, feitos a laser e em impressão 3D em Caravelas-BA. Prévia antes de produzir, Pix ou cartão e envio para todo o Brasil.",
+  openGraph: { type: "website", locale: "pt_BR", siteName: "G-Code", url: "/" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
