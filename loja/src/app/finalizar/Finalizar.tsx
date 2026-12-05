@@ -96,7 +96,7 @@ export default function Finalizar({ produtos }: { produtos: P[] }) {
         <h2 className="text-xl">Entrega</h2>
         <input type="hidden" name="entrega" value={entrega} />
         <input type="hidden" name="frete_id" value={entrega === "envio" ? freteId : ""} />
-        {([["retirada", "Retirar na loja (Caravelas)", "Grátis. Retirada de segunda a sábado, das 7h às 9h. Avisamos pelo WhatsApp quando estiver pronto."],
+        {([["retirada", "Retirar na loja (Caravelas)", "Grátis. Retirada de segunda a sábado, das 7h às 9h, ou em horário combinado antecipadamente. Avisamos pelo WhatsApp quando estiver pronto."],
            ["envio", "Enviar para o meu endereço", "Calcule o frete pelo CEP: Correios e transportadoras."],
            ["combinar", "Combinar a entrega pelo WhatsApp", "Para entrega local ou se o seu CEP não aparecer."]] as const).map(([v, t, d]) => (
           <label key={v} className="flex items-start gap-3 rounded-xl border-[1.5px] p-3 cursor-pointer" style={{ borderColor: entrega === v ? "var(--teal)" : "var(--line)" }}>

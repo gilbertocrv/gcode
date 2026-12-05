@@ -148,7 +148,7 @@ export default async function Home() {
               </li>
               <li>
                 <b>Receba</b>
-                <span>Produzimos no prazo do anúncio e enviamos, ou você retira na loja (seg a sáb, 7h às 9h).</span>
+                <span>Produzimos no prazo do anúncio e enviamos, ou você retira na loja (seg a sáb, 7h às 9h, ou horário combinado).</span>
               </li>
             </ol>
           </section>

@@ -47,7 +47,7 @@ export default function Politicas() {
         </Secao>
 
         <Secao id="entrega" titulo="Entrega e frete">
-          <p><b>Retirada na loja:</b> sem custo, em Caravelas, de segunda a sábado, das 7h às 9h. Avisamos pelo WhatsApp quando estiver pronto. Não consegue nesse horário? Chame no WhatsApp que a gente combina.</p>
+          <p><b>Retirada na loja:</b> sem custo, em Caravelas, de segunda a sábado, das 7h às 9h, ou em horário combinado antecipadamente pelo WhatsApp. Avisamos quando estiver pronto.</p>
           <p><b>Envio:</b> o frete é calculado pelo CEP no fechamento do pedido, com Correios e transportadoras parceiras pelo Melhor Envio. O prazo informado conta a partir da postagem, que acontece depois do prazo de produção. O código de rastreio aparece na página do seu pedido e é enviado pelo WhatsApp.</p>
           <p><b>Combinar pelo WhatsApp:</b> para entrega local ou quando nenhuma transportadora atende o seu CEP.</p>
           <p>Confira o endereço com atenção. Se a encomenda voltar por endereço incorreto ou ausência repetida, o novo envio é cobrado.</p>

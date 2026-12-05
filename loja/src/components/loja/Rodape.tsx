@@ -43,7 +43,7 @@ export default function Rodape({ menu, whatsapp }: { menu: Menu; whatsapp: strin
             <li>Caravelas – BA</li>
           </ul>
           <p style={{ marginTop: 10 }}>
-            <b>Loja física:</b> segunda a sábado, das 7h às 9h.
+            <b>Loja física:</b> segunda a sábado, das 7h às 9h, ou em horário combinado antecipadamente.
             <br />
             <b>Loja online:</b> 24 horas, todos os dias. Pedidos e orçamentos pelo site ou WhatsApp a qualquer hora.
           </p>
