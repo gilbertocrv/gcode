@@ -72,7 +72,7 @@ export default async function AcompanharPedido({ params, searchParams }: { param
               {p.itens?.map((i, k) => <li key={k}>{i.quantidade}× {i.descricao}</li>)}
             </ul>
             {p.entrega === "envio" && <p className="text-sm">Frete ({p.frete_servico}{p.frete_prazo_dias ? `, até ${p.frete_prazo_dias} dias úteis após a postagem` : ""}): {formatBRL(Number(p.frete ?? 0))}</p>}
-            {p.entrega === "retirada" && <p className="text-sm">Retirada na loja.</p>}
+            {p.entrega === "retirada" && <p className="text-sm">Retirada na loja: segunda a sábado, das 7h às 9h. Avisamos pelo WhatsApp quando estiver pronto.</p>}
             {p.entrega === "combinar" && <p className="text-sm">Entrega a combinar pelo WhatsApp.</p>}
             {p.total != null && <p className="text-xl font-bold mb-3 mt-1">Total {formatBRL(Number(p.total))}</p>}
             {p.status === "aguardando_pagamento" && Number(p.total) > 0 && (

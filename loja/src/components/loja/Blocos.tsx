@@ -80,7 +80,7 @@ export function Ajuda({ passos = true }: { passos?: boolean } = {}) {
         </div>
         <div>
           <b>2. Finalize</b>
-          <span>Diga se vai retirar na loja, receber pelos Correios ou combinar a entrega, e pague por Pix ou cartão.</span>
+          <span>Diga se vai retirar na loja (seg a sáb, 7h às 9h), receber pelos Correios ou combinar a entrega, e pague por Pix ou cartão.</span>
         </div>
         <div>
           <b>3. Acompanhe</b>
