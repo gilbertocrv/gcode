@@ -12,6 +12,7 @@ const MENU = [
   { href: "/admin/balcao", nome: "Balcão" },
   { href: "/admin/produtos", nome: "Produtos" },
   { href: "/admin/posts", nome: "Posts" },
+  { href: "/admin/estudio", nome: "Estúdio" },
   { href: "/admin/etiquetas", nome: "Etiquetas" },
   { href: "/admin/chaveiros", nome: "Chaveiros" },
   { href: "/admin/brindes", nome: "Brindes" },
