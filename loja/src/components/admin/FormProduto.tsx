@@ -112,7 +112,9 @@ export default function FormProduto({
         <label className={rotulo}>Largura da peça (cm)<input name="largura_cm" inputMode="decimal" defaultValue={custos.largura_cm ?? ""} className={campo} /></label>
         <label className={rotulo}>Altura da peça (cm)<input name="altura_cm" inputMode="decimal" defaultValue={custos.altura_cm ?? ""} className={campo} /></label>
         <label className={rotulo}>Nº de peças (camadas)<input name="camadas" type="number" min={1} defaultValue={custos.camadas ?? 1} className={campo} /></label>
-        <label className={rotulo}>Tempo de máquina (min)<input name="tempo_maquina_min" type="number" min={0} defaultValue={custos.tempo_maquina_min ?? ""} className={campo} /></label>
+        <label className={rotulo}>Tempo de laser (min)<input name="tempo_maquina_min" type="number" min={0} defaultValue={custos.tempo_maquina_min ?? ""} className={campo} /></label>
+        <label className={rotulo}>Tempo de impressão 3D (min)<input name="tempo_3d_min" type="number" min={0} defaultValue={custos.tempo_3d_min ?? ""} className={campo} /></label>
+        <label className={rotulo}>Tempo de laminação (min)<input name="tempo_laminacao_min" type="number" min={0} defaultValue={custos.tempo_laminacao_min ?? ""} className={campo} /></label>
         <label className={rotulo}>Mão de obra (min)<input name="tempo_mao_obra_min" type="number" min={0} defaultValue={custos.tempo_mao_obra_min ?? ""} className={campo} /></label>
         <label className={rotulo}>Custo calculado (R$)<input name="custo_material" inputMode="decimal" defaultValue={custos.custo_material ?? ""} className={campo} readOnly /></label>
         <label className={rotulo}>Extras (R$)<input name="extras" inputMode="decimal" defaultValue={custos.extras ?? ""} className={campo} /></label>

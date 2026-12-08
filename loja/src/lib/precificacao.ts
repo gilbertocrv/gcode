@@ -6,13 +6,34 @@ export type Config = {
   shp_pct1: number; shp_fixo1: number; shp_pct2: number; shp_fixo2: number; shp_fixo3: number; shp_fixo4: number;
   /** Valor da hora definido à mão (banco de horas). Quando preenchido, substitui a conta pela retirada. */
   valor_hora_fixo?: number | null;
+  /** Custo por hora vindo do inventário de equipamentos (quando cadastrado). */
+  hora_laser?: number | null; hora_3d?: number | null; hora_laminacao?: number | null;
 };
 export type CustoProduto = {
   material_custo: number | null; material_largura: number | null; material_altura: number | null;
   largura_cm: number | null; altura_cm: number | null; camadas: number | null; extras: number | null;
   tempo_maquina_min: number | null; tempo_mao_obra_min: number | null;
   caixa_custo?: number | null;
+  tempo_3d_min?: number | null; tempo_laminacao_min?: number | null;
 };
+
+export type Equipamento = { grupo: string; valor_pago: number | null; vida_util_h: number | null; potencia_w: number | null; manutencao_h: number | null; status: string };
+/** Custo por hora de um equipamento: desgaste (valor ÷ vida útil) + energia + manutenção. */
+export const horaEquip = (e: Equipamento, tarifaKwh: number) =>
+  (e.valor_pago && e.vida_util_h ? Number(e.valor_pago) / Number(e.vida_util_h) : 0)
+  + (Number(e.potencia_w ?? 0) / 1000) * tarifaKwh + Number(e.manutencao_h ?? 0);
+/** Soma o custo por hora de cada grupo (laser, 3d, laminacao). Vendidos ficam de fora. */
+export function horasPorGrupo(eqs: Equipamento[], tarifaKwh: number) {
+  const r: Record<string, number> = {};
+  for (const e of eqs) if (e.status !== "vendido" && e.vida_util_h) r[e.grupo] = (r[e.grupo] ?? 0) + horaEquip(e, tarifaKwh);
+  return r;
+}
+/** Aplica no Config o custo por hora das máquinas cadastradas em Equipamentos. */
+export function comEquipamentos(c: Config, eqs: Equipamento[] | null | undefined): Config {
+  const g = horasPorGrupo(eqs ?? [], c.tarifa_kwh);
+  return { ...c, hora_laser: g.laser ?? null, hora_3d: g["3d"] ?? null, hora_laminacao: g.laminacao ?? null };
+}
+export const EQ_SELECT = "grupo, valor_pago, vida_util_h, potencia_w, manutencao_h, status";
 
 /** m² de papelão para embrulhar um pacote c × l × a cm (2 camadas + 10% de sobra) — igual à função embrulho_m2 do banco. */
 export const embrulhoM2 = (c?: number | null, l?: number | null, a?: number | null) => {
@@ -42,8 +63,10 @@ export function derivados(c: Config) {
   const faturamentoMes = c.teto_mei / 12;
   const valorHora = c.valor_hora_fixo && c.valor_hora_fixo > 0 ? c.valor_hora_fixo : (faturamentoMes * c.parte_retirada) / c.horas_mes;
   const dasPeca = c.das_mensal / c.pecas_mes;
-  const maquinaHora = c.tarifa_kwh * c.potencia_kw + c.valor_laser / c.vida_laser_h + c.manutencao_h;
-  return { faturamentoMes, valorHora, dasPeca, maquinaHora };
+  const maquinaHora = c.hora_laser && c.hora_laser > 0 ? c.hora_laser : c.tarifa_kwh * c.potencia_kw + c.valor_laser / c.vida_laser_h + c.manutencao_h;
+  const hora3d = c.hora_3d ?? 0;
+  const horaLaminacao = c.hora_laminacao ?? 0;
+  return { faturamentoMes, valorHora, dasPeca, maquinaHora, hora3d, horaLaminacao };
 }
 
 const n = (v: unknown) => (v == null || v === "" ? 0 : Number(v));
@@ -55,6 +78,7 @@ export function custoPeca(c: Config, p: CustoProduto) {
     ? n(p.material_custo) / ((n(p.material_largura) * n(p.material_altura)) / 10000) : 0;
   const material = m2 * (n(p.largura_cm) * n(p.altura_cm)) / 10000 * Math.max(1, n(p.camadas)) * (1 + c.perda);
   return material + n(p.extras) + n(p.caixa_custo) + (n(p.tempo_maquina_min) / 60) * d.maquinaHora
+    + (n(p.tempo_3d_min) / 60) * d.hora3d + (n(p.tempo_laminacao_min) / 60) * d.horaLaminacao
     + (n(p.tempo_mao_obra_min) / 60) * d.valorHora + d.dasPeca;
 }
 

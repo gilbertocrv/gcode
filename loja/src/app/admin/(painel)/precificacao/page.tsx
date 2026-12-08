@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { formatBRL } from "@/lib/format";
-import { CFG_SELECT, PROD_EMB, custoPeca, derivados, embalagemCusto, numCfg, papelaoDoCfg, precos, sugerido } from "@/lib/precificacao";
+import { CFG_SELECT, EQ_SELECT, PROD_EMB, comEquipamentos, custoPeca, derivados, embalagemCusto, numCfg, papelaoDoCfg, precos, sugerido } from "@/lib/precificacao";
 import { Topo, btn, btn2, campo, cartao, rotulo } from "@/components/admin/ui";
 import BotaoConfirmar from "@/components/admin/BotaoConfirmar";
 import { aplicarPrecos, salvarConfig } from "./actions";
@@ -10,7 +10,7 @@ import { aplicarPrecos, salvarConfig } from "./actions";
 
 type Linha = {
   produto_id: string; largura_cm: number | null; altura_cm: number | null; camadas: number | null; extras: number | null;
-  tempo_maquina_min: number | null; tempo_mao_obra_min: number | null; preco_mercado: number | null;
+  tempo_maquina_min: number | null; tempo_mao_obra_min: number | null; tempo_3d_min: number | null; tempo_laminacao_min: number | null; preco_mercado: number | null;
   preco_mercado_vendas: number | null; preco_mercado_titulo: string | null; preco_mercado_link: string | null;
   produtos: { titulo: string; preco: number | null; preco_a_partir_de: boolean; status: string } | null;
   materiais: { nome: string; custo_unitario: number; largura_cm: number; altura_cm: number } | null;
@@ -21,12 +21,13 @@ const vendas = (v: number | null) => (v == null ? "" : v >= 1000 ? `+${v / 1000}
 
 export default async function Precificacao() {
   const sb = await requireAdmin();
-  const [{ data: cfgRaw }, { data }] = await Promise.all([
+  const [{ data: cfgRaw }, { data }, { data: eqs }] = await Promise.all([
     sb.from("config_precificacao").select(CFG_SELECT).eq("id", 1).single(),
-    sb.from("produto_custos").select(`produto_id, largura_cm, altura_cm, camadas, extras, tempo_maquina_min, tempo_mao_obra_min, preco_mercado, preco_mercado_vendas, preco_mercado_titulo, preco_mercado_link, produtos!inner(titulo, preco, preco_a_partir_de, status, ${PROD_EMB}), materiais(nome, custo_unitario, largura_cm, altura_cm)`).neq("produtos.status", "inativo").not("material_id", "is", null),
+    sb.from("produto_custos").select(`produto_id, largura_cm, altura_cm, camadas, extras, tempo_maquina_min, tempo_mao_obra_min, tempo_3d_min, tempo_laminacao_min, preco_mercado, preco_mercado_vendas, preco_mercado_titulo, preco_mercado_link, produtos!inner(titulo, preco, preco_a_partir_de, status, ${PROD_EMB}), materiais(nome, custo_unitario, largura_cm, altura_cm)`).neq("produtos.status", "inativo").not("material_id", "is", null),
+    sb.from("equipamentos").select(EQ_SELECT),
   ]);
   const papelaoM2 = papelaoDoCfg(cfgRaw);
-  const cfg = numCfg(cfgRaw!);
+  const cfg = comEquipamentos(numCfg(cfgRaw!), eqs);
   const d = derivados(cfg);
   const linhas = ((data ?? []) as unknown as Linha[]).map((r) => {
     const m = Array.isArray(r.materiais) ? r.materiais[0] : r.materiais;
@@ -35,6 +36,7 @@ export default async function Precificacao() {
       material_custo: m?.custo_unitario ?? null, material_largura: m?.largura_cm ?? null, material_altura: m?.altura_cm ?? null,
       largura_cm: r.largura_cm, altura_cm: r.altura_cm, camadas: r.camadas, extras: r.extras,
       tempo_maquina_min: r.tempo_maquina_min, tempo_mao_obra_min: r.tempo_mao_obra_min,
+      tempo_3d_min: r.tempo_3d_min, tempo_laminacao_min: r.tempo_laminacao_min,
       caixa_custo: embalagemCusto(r.produtos, papelaoM2),
     });
     const pr = precos(cfg, custo);
@@ -56,7 +58,7 @@ export default async function Precificacao() {
 
       <details className={`${cartao} mb-5`}>
         <summary className="cursor-pointer font-semibold">
-          Parâmetros · hora {formatBRL(d.valorHora)} · máquina {formatBRL(d.maquinaHora)}/h · DAS {formatBRL(d.dasPeca)}/peça · margem {pct(cfg.margem)}%
+          Parâmetros · hora {formatBRL(d.valorHora)} · laser {formatBRL(d.maquinaHora)}/h · 3D {formatBRL(d.hora3d)}/h · laminação {formatBRL(d.horaLaminacao)}/h · DAS {formatBRL(d.dasPeca)}/peça · margem {pct(cfg.margem)}%
         </summary>
         <form action={salvarConfig} className="mt-4 grid gap-3 grid-cols-2 md:grid-cols-4">
           <h3 className="col-span-full font-semibold">MEI e sua hora</h3>

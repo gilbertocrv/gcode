@@ -73,6 +73,8 @@ export async function salvarProduto(form: FormData) {
     camadas: Math.max(1, int(form, "camadas") ?? 1),
     tempo_maquina_min: int(form, "tempo_maquina_min"),
     tempo_mao_obra_min: int(form, "tempo_mao_obra_min"),
+    tempo_3d_min: int(form, "tempo_3d_min"),
+    tempo_laminacao_min: int(form, "tempo_laminacao_min"),
     preco_mercado: num(form, "preco_mercado"),
     preco_mercado_vendas: int(form, "preco_mercado_vendas"),
     preco_mercado_link: txt(form, "preco_mercado_link"),
