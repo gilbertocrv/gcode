@@ -5,15 +5,18 @@ import { requireAdmin, num } from "@/lib/admin";
 import { CFG_SELECT, PROD_EMB, custoPeca, embalagemCusto, numCfg, papelaoDoCfg, precos, sugerido } from "@/lib/precificacao";
 
 const CAMPOS_PCT = ["parte_retirada", "perda", "margem", "taxa_pix", "taxa_cartao", "ml_comissao", "shp_pct1", "shp_pct2"];
-const CAMPOS = ["teto_mei", "das_mensal", "horas_mes", "pecas_mes", "tarifa_kwh", "potencia_kw", "valor_laser", "vida_laser_h",
+const CAMPOS = ["teto_mei", "das_mensal", "horas_mes", "valor_hora_fixo", "pecas_mes", "tarifa_kwh", "potencia_kw", "valor_laser", "vida_laser_h",
   "manutencao_h", "ml_fixo", "shp_fixo1", "shp_fixo2", "shp_fixo3", "shp_fixo4", ...CAMPOS_PCT];
 
 export async function salvarConfig(form: FormData) {
   const sb = await requireAdmin();
-  const dados: Record<string, number> = {};
+  const dados: Record<string, number | null> = {};
   for (const k of CAMPOS) {
     const v = num(form, k);
-    if (v == null) continue;
+    if (v == null) {
+      if (k === "valor_hora_fixo" && String(form.get(k) ?? "").trim() === "") dados[k] = null; // vazio = volta a calcular pela retirada
+      continue;
+    }
     dados[k] = CAMPOS_PCT.includes(k) ? v / 100 : v; // percentuais digitados como 20 = 20%
   }
   const { error } = await sb.from("config_precificacao").update(dados).eq("id", 1);

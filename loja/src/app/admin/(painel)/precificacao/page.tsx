@@ -43,7 +43,7 @@ export default async function Precificacao() {
   }).sort((a, b) => (a.p?.titulo ?? "").localeCompare(b.p?.titulo ?? "", "pt-BR"));
 
   const C = (k: keyof typeof cfg, label: string, pc = false) => (
-    <label className={rotulo}>{label}<input name={k} inputMode="decimal" defaultValue={pc ? pct(cfg[k]) : cfg[k]} className={campo} /></label>
+    <label className={rotulo}>{label}<input name={k} inputMode="decimal" defaultValue={cfg[k] == null ? "" : pc ? pct(cfg[k] as number) : (cfg[k] as number)} className={campo} /></label>
   );
 
   return (
@@ -60,7 +60,7 @@ export default async function Precificacao() {
         </summary>
         <form action={salvarConfig} className="mt-4 grid gap-3 grid-cols-2 md:grid-cols-4">
           <h3 className="col-span-full font-semibold">MEI e sua hora</h3>
-          {C("teto_mei", "Teto anual do MEI (R$)")}{C("das_mensal", "DAS mensal (R$)")}{C("horas_mes", "Horas de produção/mês")}
+          {C("teto_mei", "Teto anual do MEI (R$)")}{C("das_mensal", "DAS mensal (R$)")}{C("valor_hora_fixo", "Valor da hora (R$) · vazio = pela retirada")}{C("horas_mes", "Horas disponíveis/mês")}
           {C("parte_retirada", "Sua retirada (% do faturamento)", true)}{C("pecas_mes", "Peças por mês")}
           <h3 className="col-span-full font-semibold mt-2">Máquina</h3>
           {C("tarifa_kwh", "Energia (R$/kWh)")}{C("potencia_kw", "Potência ligada (kW)")}{C("valor_laser", "Valor do laser (R$)")}

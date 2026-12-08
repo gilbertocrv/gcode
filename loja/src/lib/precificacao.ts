@@ -4,6 +4,8 @@ export type Config = {
   tarifa_kwh: number; potencia_kw: number; valor_laser: number; vida_laser_h: number; manutencao_h: number;
   perda: number; margem: number; taxa_pix: number; taxa_cartao: number; ml_comissao: number; ml_fixo: number;
   shp_pct1: number; shp_fixo1: number; shp_pct2: number; shp_fixo2: number; shp_fixo3: number; shp_fixo4: number;
+  /** Valor da hora definido à mão (banco de horas). Quando preenchido, substitui a conta pela retirada. */
+  valor_hora_fixo?: number | null;
 };
 export type CustoProduto = {
   material_custo: number | null; material_largura: number | null; material_altura: number | null;
@@ -38,7 +40,7 @@ export const numCfg = (c: Record<string, unknown>) =>
 
 export function derivados(c: Config) {
   const faturamentoMes = c.teto_mei / 12;
-  const valorHora = (faturamentoMes * c.parte_retirada) / c.horas_mes;
+  const valorHora = c.valor_hora_fixo && c.valor_hora_fixo > 0 ? c.valor_hora_fixo : (faturamentoMes * c.parte_retirada) / c.horas_mes;
   const dasPeca = c.das_mensal / c.pecas_mes;
   const maquinaHora = c.tarifa_kwh * c.potencia_kw + c.valor_laser / c.vida_laser_h + c.manutencao_h;
   return { faturamentoMes, valorHora, dasPeca, maquinaHora };
