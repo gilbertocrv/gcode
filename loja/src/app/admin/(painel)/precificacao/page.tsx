@@ -4,7 +4,7 @@ import { formatBRL } from "@/lib/format";
 import { CFG_SELECT, EQ_SELECT, PROD_EMB, comEquipamentos, custoPeca, derivados, embalagemCusto, numCfg, papelaoDoCfg, precos, sugerido } from "@/lib/precificacao";
 import { Topo, btn, btn2, campo, cartao, rotulo } from "@/components/admin/ui";
 import BotaoConfirmar from "@/components/admin/BotaoConfirmar";
-import { aplicarPrecos, salvarConfig } from "./actions";
+import { aplicarPrecos, salvarConfig, salvarPrecosReais } from "./actions";
 
 
 
@@ -80,6 +80,9 @@ export default async function Precificacao() {
         <form action={aplicarPrecos}>
           <BotaoConfirmar className={btn} msg="Trocar o preço de TODOS os produtos da lista pelo sugerido?">Aplicar sugeridos em todos</BotaoConfirmar>
         </form>
+        <form id="precos-reais" action={salvarPrecosReais}>
+          <button className={btn2} type="submit">Salvar preços reais</button>
+        </form>
         <span className="text-sm text-[var(--soft)]">Entram aqui os produtos com chapa e medidas preenchidas na página do produto, em “Custos”. Serviços e kits de marca ficam de fora.</span>
       </div>
 
@@ -87,7 +90,7 @@ export default async function Precificacao() {
         <table className="w-full text-sm">
           <thead className="bg-[var(--sel)] text-left">
             <tr>
-              {["Produto", "Custo", "Mínimo Pix", "Mín. ML", "Mín. Shopee", "Mercado (mais vendido)", "Sugerido", "Na loja", ""].map((h) => (
+              {["Produto", "Custo", "Mínimo Pix", "Mín. ML", "Mín. Shopee", "Mercado (mais vendido)", "Sugerido", "Preço real (loja)", ""].map((h) => (
                 <th key={h} className="px-3 py-2 font-semibold whitespace-nowrap">{h}</th>
               ))}
             </tr>
@@ -120,7 +123,20 @@ export default async function Precificacao() {
                     <b className="tabular-nums">{formatBRL(s.valor)}</b>
                     {s.motivo !== "mercado" && <div className="text-xs" style={{ color: s.motivo.startsWith("sem") ? "var(--soft)" : "var(--coral)" }}>{s.motivo}</div>}
                   </td>
-                  <td className="px-3 py-2 tabular-nums">{naLoja != null ? `${p?.preco_a_partir_de ? "a partir de " : ""}${formatBRL(naLoja)}` : "sob consulta"}</td>
+                  <td className="px-3 py-2">
+                    <div className="w-28"><input form="precos-reais" name={`real_${r.produto_id}`} inputMode="decimal" placeholder="0,00"
+                      defaultValue={naLoja != null ? naLoja.toFixed(2).replace(".", ",") : ""}
+                      className={`${campo} tabular-nums`} aria-label={`Preço real de ${p?.titulo}`} /></div>
+                    {naLoja != null && (() => {
+                      const liq = naLoja * (1 - cfg.taxa_pix) - custo;
+                      const mg = liq / naLoja;
+                      return (
+                        <div className="text-xs mt-1" style={{ color: mg < 0 ? "var(--coral)" : "var(--soft)" }}>
+                          {p?.preco_a_partir_de ? "a partir de · " : ""}lucro Pix {formatBRL(liq)} ({Math.round(mg * 100)}%)
+                        </div>
+                      );
+                    })()}
+                  </td>
                   <td className="px-3 py-2">
                     {!igual && (
                       <form action={aplicarPrecos}>
@@ -134,6 +150,10 @@ export default async function Precificacao() {
             })}
           </tbody>
         </table>
+      </div>
+      <div className="mt-3 flex items-center gap-3">
+        <button form="precos-reais" className={btn} type="submit">Salvar preços reais</button>
+        <span className="text-sm text-[var(--soft)]">Digite o preço que você calculou no campo “Preço real” e salve. O “Sugerido” continua só como referência.</span>
       </div>
     </>
   );

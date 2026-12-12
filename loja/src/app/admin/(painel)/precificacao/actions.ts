@@ -60,3 +60,22 @@ export async function aplicarPrecos(form: FormData) {
   revalidatePath("/admin/produtos");
   revalidatePath("/");
 }
+
+
+/** Salva os preços reais digitados na tabela (campos real_<produto_id>). Vazio = não mexe. */
+export async function salvarPrecosReais(form: FormData) {
+  const sb = await requireAdmin();
+  for (const [k] of form.entries()) {
+    if (!k.startsWith("real_")) continue;
+    const v = num(form, k);
+    if (v == null || v <= 0) continue;
+    const id = k.slice(5);
+    const { data: atual } = await sb.from("produtos").select("preco").eq("id", id).single();
+    if (atual?.preco != null && Math.abs(Number(atual.preco) - v) < 0.005) continue;
+    const { error } = await sb.from("produtos").update({ preco: Math.round(v * 100) / 100 }).eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath("/admin/precificacao");
+  revalidatePath("/admin/produtos");
+  revalidatePath("/");
+}
