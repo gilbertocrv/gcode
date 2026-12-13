@@ -116,7 +116,7 @@ export default function Finalizar({ produtos }: { produtos: P[] }) {
           {fechado ? <>
             <p className="flex justify-between"><span>Peças</span><b>{formatBRL(totalProdutos)}</b></p>
             <p className="flex justify-between"><span>Entrega</span><span>{entrega === "retirada" ? "Grátis · retirada na loja" : entrega === "envio" ? (escolhido ? formatBRL(escolhido.preco) : "calcule pelo CEP abaixo") : entrega === "combinar" ? "a combinar pelo WhatsApp" : "escolha abaixo"}</span></p>
-            <p className="flex justify-between text-lg pt-1"><span>Total</span><b>{entrega === "combinar" ? `${formatBRL(totalProdutos)} + entrega` : formatBRL(totalFinal)}</b></p>
+            <p className="flex justify-between text-lg pt-1"><span>{entrega ? "Total" : "Total das peças"}</span><b>{entrega === "combinar" ? `${formatBRL(totalProdutos)} + entrega` : formatBRL(totalFinal)}</b></p>
           </> : <p>Algumas peças dependem de orçamento. Mandamos o valor final pelo WhatsApp e você paga pelo link do pedido.</p>}
         </div>
       </section>
@@ -133,7 +133,7 @@ export default function Finalizar({ produtos }: { produtos: P[] }) {
             <span><b>{t}</b><br /><span className="text-sm text-[var(--soft)]">{d}</span></span>
           </label>
         ))}
-        {entrega !== "retirada" && (
+        {entrega && entrega !== "retirada" && (
           <div className="grid gap-3 sm:grid-cols-6 mt-2">
             <label className={`${rotulo} sm:col-span-2`}>CEP *
               <input name="cep" value={cep} onChange={(e) => setCep(e.target.value)} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" required className={campo} />
