@@ -15,7 +15,7 @@ export default function Rodape({ menu, whatsapp }: { menu: Menu; whatsapp: strin
           <ul>
             {menu.departamentos.map((d) => (
               <li key={d.slug}>
-                <Link href={d.link ?? `/c/${d.slug}`}>{d.nome}</Link>
+                <Link href={d.link ?? (d.slug === "grafica" ? "/empresas" : `/c/${d.slug}`)}>{d.nome}</Link>
               </li>
             ))}
             <li>

@@ -114,7 +114,7 @@ export default async function Home() {
                 );
                 const src = primeiraFoto(doDep);
                 return (
-                  <Link key={d.slug} href={d.link ?? `/c/${d.slug}`} className="dep-tile">
+                  <Link key={d.slug} href={d.link ?? (d.slug === "grafica" ? "/empresas" : `/c/${d.slug}`)} className="dep-tile">
                     <div className="dep-pic">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {src ? <img src={src} alt="" loading="lazy" /> : <span>{d.nome}</span>}

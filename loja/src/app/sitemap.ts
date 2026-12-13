@@ -7,7 +7,7 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [menu, produtos] = await Promise.all([getMenu(), getProdutos()]);
   const agora = new Date();
-  const fixas = ["", "/c/todos", "/assistencia", "/sobre", "/politicas", "/brindes-igreja"].map((p) => ({
+  const fixas = ["", "/c/todos", "/assistencia", "/sobre", "/politicas", "/brindes-igreja", "/empresas"].map((p) => ({
     url: BASE + p, lastModified: agora, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.6,
   }));
   const deps = menu.departamentos.filter((d) => !d.link).map((d) => ({ url: `${BASE}/c/${d.slug}`, lastModified: agora, priority: 0.7 }));
