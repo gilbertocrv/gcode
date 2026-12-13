@@ -16,7 +16,12 @@ export async function finalizarPedido(_prev: FinalizarState, form: FormData): Pr
   if (!itens.length) return { erro: "Seu pedido está vazio." };
   if (form.get("lgpd") !== "on") return { erro: "Marque que concorda com o uso dos seus dados para o pedido." };
 
-  const entrega = (["retirada", "envio", "combinar"].includes(g("entrega")) ? g("entrega") : "retirada") as "retirada" | "envio" | "combinar";
+  if (!["retirada", "envio", "combinar"].includes(g("entrega"))) return { erro: "Escolha como quer receber: retirada, envio ou combinar pelo WhatsApp." };
+  const entrega = g("entrega") as "retirada" | "envio" | "combinar";
+  const whatsappDigitos = g("whatsapp").replace(/\D/g, "");
+  if (g("nome").length < 2) return { erro: "Digite seu nome para identificarmos o pedido." };
+  if (![10, 11, 12, 13].includes(whatsappDigitos.length)) return { erro: "Digite um WhatsApp válido com DDD." };
+  if (g("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g("email"))) return { erro: "Confira o e-mail digitado ou deixe o campo em branco." };
   const endereco = entrega === "retirada" ? null : {
     cep: g("cep").replace(/\D/g, ""), rua: g("rua"), numero: g("numero"), complemento: g("complemento") || null,
     bairro: g("bairro"), cidade: g("cidade_end"), uf: g("uf_end").toUpperCase().slice(0, 2), documento: g("documento").replace(/\D/g, "") || null,
