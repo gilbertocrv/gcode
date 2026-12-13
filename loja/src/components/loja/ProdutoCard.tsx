@@ -1,7 +1,7 @@
 "use client";
 
 import type { Produto } from "@/lib/types";
-import { fotoUrl, precoTexto, STATUS_LABEL } from "@/lib/format";
+import { formatBRL, fotoUrl, precoTexto, STATUS_LABEL } from "@/lib/format";
 import { useCarrinho } from "./Carrinho";
 import Compartilhar from "@/components/Compartilhar";
 
@@ -14,6 +14,8 @@ export default function ProdutoCard({ p }: { p: Produto }) {
   // Acessório de prateleira: o cliente reserva no site e retira no horário da loja (ou combina).
   const pronta = p.tipo === "tiragem" && p.status === "disponivel" && !esgotado;
   const resumo = { id: p.id, titulo: p.titulo, preco: p.preco != null ? precoTexto(p) : "" };
+  const kitQtd = Number(p.titulo.match(/kit\s+(?:com\s+)?(\d+)/i)?.[1] ?? 0);
+  const precoUnitario = p.preco != null && !p.preco_a_partir_de && kitQtd > 1 ? Number(p.preco) / kitQtd : null;
 
   return (
     <article className={`card ${q ? "on" : ""}`}>
@@ -57,7 +59,12 @@ export default function ProdutoCard({ p }: { p: Produto }) {
           </a>
         )}
         <div className="foot">
-          <span className="price">{precoTexto(p)}</span>
+          <span>
+            <span className="price">{precoTexto(p)}</span>
+            {precoUnitario != null && (
+              <small style={{ display: "block", fontSize: 12, color: "var(--soft)" }}>{formatBRL(precoUnitario)} por unidade</small>
+            )}
+          </span>
           {vendido || esgotado ? null : q ? (
             <span className="step">
               <button type="button" aria-label={`Tirar uma unidade de ${p.titulo}`} onClick={() => muda(resumo, -1)}>

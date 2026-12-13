@@ -56,7 +56,9 @@ export default async function ProdutoPorCodigo({ params }: Props) {
           </a>
           <p style={{ fontSize: 13, color: "var(--soft)", textAlign: "center", marginTop: 8 }}>Código {p.codigo}</p>
         </div>
-        {/chaveiro/i.test(p.titulo) && p.categoria !== "util" && <TabelaAtacado titulo="Preço por quantidade" />}
+        {/chaveiro/i.test(p.titulo) &&
+          !/abridor|alum[ií]nio/i.test(`${p.titulo} ${p.descricao ?? ""} ${p.tecnica ?? ""}`) &&
+          p.categoria !== "util" && <TabelaAtacado titulo="Preço por quantidade" />}
         {p.slug === "porta-copos-cortica" && <TabelaPortaCopos />}
         {parecidos.length > 0 && <Prateleira titulo="Veja também" href={cat ? `/c/${cat.slug}` : undefined} produtos={parecidos} />}
         <Ajuda />
