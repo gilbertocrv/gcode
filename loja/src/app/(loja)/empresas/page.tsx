@@ -158,7 +158,7 @@ export default async function Empresas() {
                 <h2>Brindes que ficam no chaveiro</h2>
                 <p>Abridor de alumínio e chaveiros em MDF com a sua marca</p>
               </div>
-              <Grade produtos={[...abridores, ...chaveirosMdf].slice(0, 8)} />
+              <Grade produtos={[...abridores].sort((a, b) => kitQtd(a) - kitQtd(b)).concat([...chaveirosMdf].sort((a, b) => kitQtd(a) - kitQtd(b))).slice(0, 8)} />
             </section>
           )}
 
