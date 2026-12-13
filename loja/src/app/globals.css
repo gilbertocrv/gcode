@@ -199,3 +199,19 @@ header.cab{padding:0 max(5vw,16px);position:relative;z-index:6}
 .dep-pic{overflow:hidden;padding:0}.dep-pic img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0}
 .deps-in .dep{padding:8px 9px;font-size:14.5px}
 .sem-foto{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.55}.sem-foto img{width:56px;height:56px;border-radius:12px}.sem-foto small{font-size:12px;color:var(--soft)}
+
+/* ===== Página para empresas ===== */
+.emp-hero h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+.emp-hero p{font-size:17px;color:#C9DCE2;max-width:62ch;margin:14px 0 0}
+.emp-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.emp-tab{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.emp-tab h3{font-size:19px;margin-bottom:10px}
+.emp-tab table{width:100%;border-collapse:collapse;font-size:15px}
+.emp-tab th{text-align:left;color:var(--soft);font-weight:500;padding:6px 4px}
+.emp-tab td{padding:8px 4px;border-top:1px solid var(--line)}
+.emp-tab td a{color:var(--teal);font-weight:700;text-decoration:none}.emp-tab td a:hover{text-decoration:underline}
+.emp-tab p{color:var(--soft);font-size:14px;margin:10px 0 0}
+.emp-nota{color:var(--soft);margin:14px 0 0;max-width:75ch}
+.emp-faq-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.emp-faq-g>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.emp-faq-g h3{font-size:17px;margin-bottom:6px}.emp-faq-g p{margin:0;color:var(--soft);font-size:14.5px}

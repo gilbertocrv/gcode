@@ -30,7 +30,7 @@ const Svg = ({ d, size = 22 }: { d: React.ReactNode; size?: number }) => (
   </svg>
 );
 
-const hrefDep = (d: Menu["departamentos"][number]) => d.link ?? `/c/${d.slug}`;
+const hrefDep = (d: Menu["departamentos"][number]) => d.link ?? (d.slug === "grafica" ? "/empresas" : `/c/${d.slug}`);
 
 export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: string }) {
   const { pedido } = useCarrinho();
