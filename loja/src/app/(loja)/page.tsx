@@ -3,6 +3,7 @@ import { ehAcessorio, ehAtelie, getMenu, getProdutos, WHATSAPP } from "@/lib/cat
 import { fotoUrl } from "@/lib/format";
 import type { Produto } from "@/lib/types";
 import { Ajuda, Prateleira } from "@/components/loja/Blocos";
+import AvisoNatal from "@/components/loja/AvisoNatal";
 
 // A vitrine é regerada a cada 60 s: mudanças no painel aparecem em até um minuto.
 export const revalidate = 60;
@@ -73,6 +74,7 @@ export default async function Home() {
 
       <main className="band" style={{ paddingTop: 10 }}>
         <div className="wrap">
+          <AvisoNatal />
           {ocasioes.length > 0 && (
             <section>
               <div className="sec">

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ehAtelie, type Menu } from "@/lib/catalogo";
 import { useCarrinho } from "./Carrinho";
+import AvisoNatal from "./AvisoNatal";
 
 const Ico = {
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
@@ -68,6 +69,7 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
 
   return (
     <>
+      <AvisoNatal variante="faixa" />
       <div className="topo">Loja online 24h · Loja física seg a sáb, 7h às 9h · Pix ou cartão · Envio para todo o Brasil</div>
       <header className="cab">
         <div className="wrap cab-in">
