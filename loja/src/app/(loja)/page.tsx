@@ -32,11 +32,11 @@ export default async function Home() {
       <section className="band hero-b">
         <div className="wrap hero">
           <div>
-            <p className="sobre-t">Ateliê G-Code · laser e impressão 3D</p>
-            <h1>Presentes e peças personalizadas, feitas na nossa bancada</h1>
+            <p className="sobre-t">Ateliê G-Code · corte a laser e impressão 3D em Barra de Caravelas – BA</p>
+            <h1>Presentes únicos e peças com a sua marca, feitos sob medida</h1>
             <p>
-              Relógios, placas, chaveiros, lembrancinhas e kits com o nome, a foto ou a marca que você quiser. Antes de produzir, você
-              recebe a prévia e aprova.
+              De retratos gravados na madeira a kits para empresas, pousadas e eventos. A gente monta sua arte sem custo
+              extra e você aprova a prévia antes de produzirmos.
             </p>
             <div className="hero-cta">
               {destaque ? (
@@ -49,13 +49,14 @@ export default async function Home() {
                 </Link>
               )}
               <a className="cta2" href={zap("Olá, G-Code! Queria um orçamento de uma peça personalizada: ")} target="_blank" rel="noopener">
-                Pedir orçamento no WhatsApp
+                Tirar ideia do papel no WhatsApp
               </a>
             </div>
             <div className="chips0">
-              <span>Prévia antes de produzir</span>
+              <span>Arte inclusa, até 2 ajustes</span>
+              <span>Prévia aprovada antes do corte</span>
+              <span>Foto real nas peças entregues</span>
               <span>Pix ou cartão</span>
-              <span>Envio para todo o Brasil</span>
             </div>
           </div>
           <div className="mosaic">
@@ -199,6 +200,33 @@ export default async function Home() {
               </div>
             </section>
           )}
+
+
+          <section>
+            <div className="sec">
+              <h2>O que você procura hoje?</h2>
+              <p>Caminhos rápidos</p>
+            </div>
+            <div className="chips0" style={{ gap: 10 }}>
+              <Link className="cta2" href="/empresas">🏢 Para bares, pousadas e empresas</Link>
+              <Link className="cta2" href="/grafica">🖨️ Gráfica · arte grátis</Link>
+              <Link className="cta2" href="/encartes">📰 Encarte de ofertas grátis</Link>
+              <Link className="cta2" href="/cardapio">🍔 Cardápio grátis</Link>
+              <Link className="cta2" href="/c/todos">🎁 Presentes personalizados</Link>
+            </div>
+          </section>
+
+          <section className="passos">
+            <div className="sec">
+              <h2>Tem um projeto diferente na cabeça? A gente cria do zero</h2>
+              <p>Mande foto de referência, desenho no papel ou só a ideia</p>
+            </div>
+            <p>
+              <a className="cta" href={zap("Olá, G-Code! Tenho uma ideia de peça personalizada e queria ver se vocês fazem: ")} target="_blank" rel="noopener">
+                Enviar minha ideia no WhatsApp
+              </a>
+            </p>
+          </section>
 
           <Ajuda passos={false} />
         </div>
