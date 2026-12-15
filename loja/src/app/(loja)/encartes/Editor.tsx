@@ -24,7 +24,7 @@ export default function Editor() {
   const [qtd, setQtd] = useState("100");
   const [tamanho, setTamanho] = useState("A4");
   const [lados, setLados] = useState("frente");
-  const [papel, setPapel] = useState("couchê 90g");
+  const [papel, setPapel] = useState("sulfite 75g");
   const [cliente, setCliente] = useState("");
   const [zapCliente, setZapCliente] = useState("");
   const [lista, setLista] = useState("");
@@ -361,10 +361,11 @@ export default function Editor() {
             <option value="frente e verso">Frente e verso</option>
           </select>
           <select style={inp} value={papel} onChange={(e) => setPapel(e.target.value)} aria-label="Papel">
-            <option>couchê 90g</option>
-            <option>couchê 115g</option>
-            <option>sulfite 75g</option>
-            {tipo === "cartaz" && <option>couchê 170g (mais firme)</option>}
+            <option value="couchê 90g">couchê 90g (sob encomenda)</option>
+            <option value="couchê 115g">couchê 115g (sob encomenda)</option>
+            <option value="sulfite 75g">sulfite 75g</option>
+            <option value="fotográfico">fotográfico brilhante</option>
+            {tipo === "cartaz" && <option value="couchê 170g">couchê 170g (sob encomenda)</option>}
           </select>
         </div>
         {precoTexto && (

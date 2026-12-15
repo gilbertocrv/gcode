@@ -105,7 +105,7 @@ export default function Editor() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           <input style={inp} value={qtd} onChange={(e) => setQtd(e.target.value)} placeholder="Quantidade" inputMode="numeric" />
           <select style={inp} value={formato} onChange={(e) => setFormato(e.target.value)}>
-            <option>A4 plastificado</option><option>A3 em 2 folhas A4 plastificadas</option><option>Faixa 21×60 cm</option><option>Faixa 21×90 cm</option>
+            <option>A4 plastificado</option><option>A3 em 2 folhas A4 plastificadas</option><option>Faixa 21×60 cm (sob encomenda)</option><option>Faixa 21×90 cm (sob encomenda)</option>
             <option>Placa PVC (sob encomenda)</option><option>Lona com ilhós (sob encomenda)</option>
           </select>
         </div>
