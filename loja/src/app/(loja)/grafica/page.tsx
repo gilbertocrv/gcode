@@ -160,8 +160,8 @@ export default function Grafica() {
               </article>
               <article style={{ border: "1px solid #e2e8f0", borderRadius: 16, padding: 20, background: "#fff" }}>
                 <h3 style={{ marginTop: 0 }}>🍽️ Cardápio Sempre Novo</h3>
-                <p style={{ color: "#475569" }}>Para restaurantes, lanchonetes e pousadas: cardápios plastificados, plaquinhas QR de mesa e reimpressão programada quando mudar preço ou prato.</p>
-                <a className="btn wa" href={zap("Olá, G-Code! Quero conhecer o combo Cardápio Sempre Novo.")} target="_blank" rel="noopener" style={{ justifyContent: "center" }}>Conhecer o combo</a>
+                <p style={{ color: "#475569" }}>Para restaurantes, lanchonetes e pousadas: cardápio digital com link e QR Code por R$ 29,90/mês, sem fidelidade. Implantação grátis fechando cardápio impresso + placa QR. Pedido cai direto no WhatsApp da loja.</p>
+                <a className="btn wa" href={zap("Olá, G-Code! Quero conhecer o combo Cardápio Sempre Novo.")} target="_blank" rel="noopener" style={{ justifyContent: "center" }}>Quero o cardápio digital R$ 29,90/mês</a>
               </article>
             </div>
           </section>
