@@ -16,11 +16,11 @@ const rot: React.CSSProperties = { display: "block", fontSize: 13, fontWeight: 7
 
 export default function Editor() {
   const [tema, setTema] = useState(TEMAS[0]);
-  const [nome, setNome] = useState("Seu Negócio");
-  const [servicos, setServicos] = useState("Cópia de chaves\nFotos\nImpressão A4\nPlastifica documento");
-  const [destaque, setDestaque] = useState("Papel Adesivo · Xerox");
-  const [zap, setZap] = useState("(73) 90000-0000");
-  const [slogan, setSlogan] = useState("Tudo em um só lugar!");
+  const [nome, setNome] = useState("G-Code");
+  const [servicos, setServicos] = useState("Gravação a laser\nEncarte de ofertas\nCardápio plastificado\nImpressão 3D\nChaveiro personalizado");
+  const [destaque, setDestaque] = useState("Arte grátis · pague só a produção");
+  const [zap, setZap] = useState("(73) 98806-2663");
+  const [slogan, setSlogan] = useState("Laser, gráfica e 3D em um só lugar!");
   const [foto, setFoto] = useState("");
   const [escrito, setEscrito] = useState("");
   const [qtd, setQtd] = useState("1");
@@ -78,7 +78,7 @@ export default function Editor() {
 
         <label style={rot}>2 · Cole tudo escrito (ou preencha abaixo)</label>
         <textarea style={{ ...inp, minHeight: 110 }} value={escrito} onChange={(e) => aplicarEscrito(e.target.value)}
-          placeholder={"Nome: Gilson\nServiços:\nCópia de chaves\nFotos\nImpressão A4\nDestaque: Papel Adesivo · Xerox\nWhatsApp: (73) 98816-8011\nSlogan: Tudo em um só lugar!"} />
+          placeholder={"Nome: G-Code\nServiços:\nGravação a laser\nEncarte de ofertas\nCardápio plastificado\nImpressão 3D\nDestaque: Arte grátis · pague só a produção\nWhatsApp: (73) 98806-2663\nSlogan: Laser, gráfica e 3D em um só lugar!"} />
 
         <label style={rot}>Nome do negócio</label>
         <input style={inp} value={nome} onChange={(e) => setNome(e.target.value)} />
@@ -118,7 +118,7 @@ export default function Editor() {
 
       <div>
         <label style={rot}>Prévia do cartaz</label>
-        <div style={{ position: "relative", background: tema.fundo, border: "10px solid #b45309", borderRadius: 14, padding: "18px 14px 22px", textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", overflow: "hidden" }}>
+        <div style={{ position: "relative", background: tema.fundo, border: "10px solid #0f2a43", borderRadius: 14, padding: "18px 14px 22px", textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", overflow: "hidden" }}>
           <div style={{ color: tema.nomeCor, fontWeight: 900, fontSize: "clamp(38px,9vw,64px)", lineHeight: 1, textShadow: "3px 3px 0 #111" }}>{nome || "Seu Negócio"}</div>
           <div style={{ display: "flex", gap: 10, marginTop: 14, alignItems: "stretch" }}>
             {foto && /* eslint-disable-next-line @next/next/no-img-element */ <img src={foto} alt="" style={{ width: "32%", objectFit: "cover", borderRadius: 10, border: "4px solid #fff" }} />}
