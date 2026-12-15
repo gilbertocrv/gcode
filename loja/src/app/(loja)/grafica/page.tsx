@@ -175,7 +175,7 @@ export default function Grafica() {
               <li>✔ <b>Incluso:</b> montagem em tema profissional, com logo e textos enviados por você.</li>
               <li>✔ <b>Incluso:</b> prévia para aprovação e até 2 rodadas de ajuste antes de imprimir.</li>
               <li>ℹ <b>Opcional:</b> criação de logo do zero, ilustração exclusiva e identidade visual completa.</li>
-              <li>✔ <b>Incluso:</b> arquivo final em alta resolução acompanhando a impressão. ℹ Só o arquivo digital, sem impressão, é vendido avulso.</li>
+              <li>✔ <b>Incluso:</b> arquivo final em alta resolução acompanhando a impressão. ℹ Só o arquivo digital, sem impressão, é vendido avulso — e a prévia gratuita sempre vai com a tag G-Code; a tag só sai na impressão ou no arquivo digital pago.</li>
               <li>ℹ Cada serviço tem <b>quantidade mínima de impressão</b>, informada no orçamento antes de pagar.</li>
               <li>Confira nomes, preços e validade na prévia: depois da aprovação, a impressão segue exatamente o aprovado.</li>
             </ul>
