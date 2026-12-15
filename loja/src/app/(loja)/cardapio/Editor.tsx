@@ -161,6 +161,10 @@ export default function Editor() {
           </select>
         </div>
 
+        <div style={{ marginTop: 12, background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 12, padding: "10px 14px", color: "#14532d" }}>
+          <b>Arte: grátis · Cardápio A4 plastificado: R$ 14,90 un. · R$ 11,90 a partir de 5 · R$ 9,90 a partir de 10</b>
+          <div style={{ fontSize: 12 }}>Valor fechado e prazo confirmados no WhatsApp antes de pagar.</div>
+        </div>
         <a href={pedido} target="_blank" rel="noopener" style={{ display: "block", textAlign: "center", marginTop: 16, background: "#16a34a", color: "#fff", fontWeight: 800, padding: "13px", borderRadius: 12, textDecoration: "none" }}>
           Pedir produção no WhatsApp
         </a>
