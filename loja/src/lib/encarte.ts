@@ -152,3 +152,98 @@ export function lerPedido(texto: string): Partial<Dados> & { impressao?: string 
   if (produtos.length) d.produtos = produtos;
   return d;
 }
+
+/** Banco de imagens: foto ilustrativa automática pelo nome do produto (prévia do cliente). */
+const BANCO: [string, string[]][] = [
+  ["peito-frango", ["peito de frango", "file de peito", "filé de peito"]],
+  ["carne-moida", ["carne moida", "carne moída", "patinho moido"]],
+  ["picanha", ["picanha", "alcatra", "contra file", "contra filé", "file mignon", "filé mignon", "bife", "carne bovina", "coxao", "coxão", "lagarto"]],
+  ["costela", ["costela"]],
+  ["linguica", ["linguica", "linguiça", "salsicha"]],
+  ["frango", ["frango", "galinha", "coxa", "sobrecoxa", "asa de frango"]],
+  ["peixe", ["peixe", "tilapia", "tilápia", "salmao", "salmão", "camarao", "camarão"]],
+  
+  ["queijo", ["queijo", "mussarela", "muçarela"]],
+  ["manteiga", ["manteiga", "margarina"]],
+  ["arroz", ["arroz"]], ["oleo", ["oleo", "óleo", "azeite"]],
+  ["acucar", ["acucar", "açúcar"]], ["cafe", ["cafe", "café"]], ["leite", ["leite"]],
+  ["macarrao", ["macarrao", "macarrão", "espaguete", "massa"]], ["farinha", ["farinha", "fuba", "fubá"]],
+  ["ovos", ["ovo"]], ["banana", ["banana"]], ["tomate", ["tomate"]], ["cebola", ["cebola"]],
+  ["batata", ["batata"]], ["pao", ["pao", "pão"]],
+  ["cerveja", ["cerveja", "long neck"]], ["refrigerante", ["refrigerante", "coca", "guarana", "guaraná", "suco"]],
+  ["shampoo", ["shampoo", "condicionador"]],
+  ["alcool", ["alcool", "álcool"]], ["vitamina", ["vitamina", "suplemento"]],
+  ["hamburguer", ["hamburguer", "hambúrguer", "burger", "x-burger", "x-salada", "x-bacon", "x-tudo", "lanche"]],
+  ["pizza", ["pizza"]], ["cachorro-quente", ["cachorro quente", "hot dog", "hot-dog"]],
+  ["pastel", ["pastel", "acaraje", "acarajé", "abara", "abará"]],
+  ["coxinha", ["coxinha", "risole", "bolinho"]], ["batata-frita", ["batata frita", "fritas"]],
+  ["espetinho", ["espetinho", "espeto", "churrasco"]], ["tapioca", ["tapioca", "beiju", "crepe"]],
+  ["feijoada", ["feijoada", "feijao", "feijão", "dobradinha", "sarapatel"]],
+  ["peixe", ["moqueca", "peixada"]], ["salada", ["salada"]], ["sopa", ["sopa", "caldo", "cuscuz"]],
+  ["bolo", ["bolo", "torta doce", "pudim"]], ["acai", ["acai", "açaí"]], ["sorvete", ["sorvete", "picole", "picolé"]],
+  ["caipirinha", ["caipirinha", "caipfruta", "caipifruta", "caipirosca"]],
+  ["vinho", ["vinho", "espumante"]], ["whisky", ["whisky", "whiskey"]], ["vodka", ["vodka"]],
+  ["gin", ["gin"]], ["energetico", ["energetico", "energético", "red bull"]],
+  ["milkshake", ["milkshake", "milk shake"]], ["vitamina-fruta", ["vitamina de", "smoothie"]],
+  ["suco", ["suco", "laranja", "limao", "limão", "maracuja", "maracujá"]], ["agua", ["agua mineral", "água mineral", "agua de coco", "água de coco"]],
+  ["remedio", ["dipirona", "paracetamol", "remedio", "remédio", "comprimido"]],
+];
+
+const URLS: Record<string, string> = {
+  "arroz": "https://images.pexels.com/photos/31555432/pexels-photo-31555432/free-photo-of-white-bowl-of-uncooked-rice-close-up.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "oleo": "https://images.pexels.com/photos/7296399/pexels-photo-7296399.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "acucar": "https://images.pexels.com/photos/12284680/pexels-photo-12284680.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "cafe": "https://images.pexels.com/photos/37471907/pexels-photo-37471907.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "leite": "https://images.pexels.com/photos/5946717/pexels-photo-5946717.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "macarrao": "https://images.pexels.com/photos/4039705/pexels-photo-4039705.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "ovos": "https://images.pexels.com/photos/5952093/pexels-photo-5952093.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "frango": "https://images.pexels.com/photos/17893922/pexels-photo-17893922/free-photo-of-prepping-2.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "picanha": "https://images.pexels.com/photos/6896518/pexels-photo-6896518.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "costela": "https://images.pexels.com/photos/37297551/pexels-photo-37297551/free-photo-of-juicy-barbecue-ribs-close-up-in-buenos-aires.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "peito-frango": "https://images.pexels.com/photos/6107734/pexels-photo-6107734.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "carne-moida": "https://images.pexels.com/photos/128401/pexels-photo-128401.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "peixe": "https://images.pexels.com/photos/28493839/pexels-photo-28493839.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "banana": "https://images.pexels.com/photos/39032412/pexels-photo-39032412/free-photo-of-fresh-bunch-of-bananas-on-yellow-background.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "tomate": "https://images.pexels.com/photos/18476614/pexels-photo-18476614.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "cebola": "https://images.pexels.com/photos/25037071/pexels-photo-25037071.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "batata": "https://images.pexels.com/photos/13274212/pexels-photo-13274212.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "refrigerante": "https://images.pexels.com/photos/4397824/pexels-photo-4397824.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "remedio": "https://images.pexels.com/photos/3683073/pexels-photo-3683073.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "alcool": "https://images.pexels.com/photos/9155928/pexels-photo-9155928.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "vitamina": "https://images.pexels.com/photos/17820735/pexels-photo-17820735/free-photo-of-multi-colored-capsules-and-bottle.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "queijo": "https://images.pexels.com/photos/6660133/pexels-photo-6660133.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "manteiga": "https://images.pexels.com/photos/10165696/pexels-photo-10165696.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "pao": "https://images.pexels.com/photos/2987747/pexels-photo-2987747.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "hamburguer": "https://images.pexels.com/photos/33068076/pexels-photo-33068076/free-photo-of-delicious-cheeseburger-with-crispy-french-fries.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "pizza": "https://images.pexels.com/photos/2741457/pexels-photo-2741457.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "cachorro-quente": "https://images.pexels.com/photos/4676419/pexels-photo-4676419.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "pastel": "https://images.pexels.com/photos/37230382/pexels-photo-37230382.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "coxinha": "https://images.pexels.com/photos/33938859/pexels-photo-33938859.png?auto=compress&cs=tinysrgb&w=700",
+  "batata-frita": "https://images.pexels.com/photos/13998875/pexels-photo-13998875.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "espetinho": "https://images.pexels.com/photos/37058627/pexels-photo-37058627.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "tapioca": "https://images.pexels.com/photos/30979449/pexels-photo-30979449/free-photo-of-delicios-embolcall-de-tapioca-amb-baies-fresques-i-mel.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "feijoada": "https://images.pexels.com/photos/5695872/pexels-photo-5695872.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "salada": "https://images.pexels.com/photos/20929210/pexels-photo-20929210/free-photo-of-insalata-verdure-pasto-ciotola.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "sopa": "https://images.pexels.com/photos/1703272/pexels-photo-1703272.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "bolo": "https://images.pexels.com/photos/12951749/pexels-photo-12951749.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "acai": "https://images.pexels.com/photos/17597483/pexels-photo-17597483/free-photo-of-close-up-of-a-smoothie-bowl-with-fruits-nuts-and-seeds-on-top.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "sorvete": "https://images.pexels.com/photos/7761650/pexels-photo-7761650.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "suco": "https://images.pexels.com/photos/11009217/pexels-photo-11009217.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "caipirinha": "https://images.pexels.com/photos/16248078/pexels-photo-16248078/free-photo-of-alkohol-cocktail-bord-tra.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "vinho": "https://images.pexels.com/photos/2702805/pexels-photo-2702805.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "whisky": "https://images.pexels.com/photos/20833030/pexels-photo-20833030.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "vodka": "https://images.pexels.com/photos/34837794/pexels-photo-34837794.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "gin": "https://images.pexels.com/photos/14151875/pexels-photo-14151875.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "energetico": "https://images.pexels.com/photos/3684971/pexels-photo-3684971.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "agua": "https://images.pexels.com/photos/9258335/pexels-photo-9258335.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "milkshake": "https://images.pexels.com/photos/35680954/pexels-photo-35680954/free-photo-of-kermainen-ruusumaito-lasipurkissa-maalaismaisella-poydalla.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "vitamina-fruta": "https://images.pexels.com/photos/775030/pexels-photo-775030.jpeg?auto=compress&cs=tinysrgb&w=700"
+};
+
+export function fotoDoProduto(nome: string): string | undefined {
+  const n = nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  for (const [slug, palavras] of BANCO) {
+    if (palavras.some((p) => n.includes(p.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) return URLS[slug];
+  }
+  return undefined;
+}

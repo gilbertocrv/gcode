@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Dados, type Produto, medidas, nomeCompleto } from "@/lib/encarte";
+import { type Dados, type Produto, medidas, nomeCompleto, fotoDoProduto } from "@/lib/encarte";
 
 /** Uma folha do encarte/cartaz em tamanho real (mm). Na tela é reduzida para caber; na impressão sai 1:1. */
 
@@ -85,13 +85,14 @@ function PaginaEncarte({ d, logo, fotos, modo }: Props & { d: Dados }) {
   const ch = (h - cab - 14 - pad * 2 - gap * (rows - 1)) / rows;
   const fotoH = ch * 0.42;
   return (
-    <div style={{ width: `${w}mm`, height: `${h}mm`, background: d.tema.fundo, display: "flex", flexDirection: "column", overflow: "hidden", fontFamily: "Arial, Helvetica, sans-serif" }}>
+    <div style={{ width: `${w}mm`, height: `${h}mm`, background: d.tema.fundo, display: "flex", flexDirection: "column", overflow: "hidden", fontFamily: "Arial, Helvetica, sans-serif", position: "relative" }}>
       <Cabeca d={d} logo={logo} w={w} alto={cab} />
       <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`, gap: `${gap}mm`, padding: `${pad}mm` }}>
         {itens.map(({ p, i }) => (
           <Cartao key={i} p={p} foto={fotos?.[i]} modo={modo} cw={cw} ch={ch} fotoH={fotoH} cor={d.tema.preco} destaque={d.tema.destaque} />
         ))}
       </div>
+      <div style={{ position: "absolute", bottom: "2mm", right: "2mm", background: "#0f2a43", color: "#fff", fontWeight: 900, fontSize: "3.2mm", padding: "1mm 2.5mm", borderRadius: "999px", zIndex: 5 }}>G-Code</div>
       <Rodape d={d} w={w} />
     </div>
   );
@@ -109,7 +110,7 @@ function Cartao({ p, foto, modo, cw, ch, fotoH, cor, destaque }: { p: Produto; f
           -{desconto}%
         </div>
       )}
-      <Foto src={foto} modo={modo} alt={nomeCompleto(p)} h={fotoH} />
+      <Foto src={foto ?? fotoDoProduto(p.nome)} modo={modo} alt={nomeCompleto(p)} h={fotoH} />
       <div>
         <div style={{ color: "#1e293b", fontWeight: 800, fontSize: `${ajusta(p.nome, cw * 0.88, ch * 0.085)}mm`, lineHeight: 1.1, textTransform: "uppercase" }}>{p.nome}</div>
         <div style={{ fontSize: `${Math.min(ch * 0.055, 4)}mm`, color: "#475569", marginTop: "0.5mm" }}>{[p.marca, p.peso].filter(Boolean).join(" · ")}</div>
@@ -137,7 +138,7 @@ function PaginaCartaz({ d, p, foto, logo, modo }: { d: Dados; p: Produto; foto?:
           <div style={{ fontSize: `${h * 0.03}mm`, fontWeight: 700, color: "#334155", marginTop: "2mm" }}>{[p.marca, p.peso].filter(Boolean).join(" · ")}</div>
         </div>
         <div style={{ width: "62%" }}>
-          <Foto src={foto} modo={modo} alt={nomeCompleto(p)} h={h * 0.28} />
+          <Foto src={foto ?? fotoDoProduto(p.nome)} modo={modo} alt={nomeCompleto(p)} h={h * 0.28} />
         </div>
         <div style={{ textAlign: "center" }}>
           {p.de && <div style={{ fontSize: `${h * 0.03}mm`, color: "#334155", fontWeight: 700 }}>de <s>R$ {p.de}</s> por</div>}

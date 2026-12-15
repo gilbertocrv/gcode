@@ -20,9 +20,17 @@ const SERVICOS = [
   },
   {
     nome: "Cardápio",
-    desc: "Mande os itens e preços escritos, do seu jeito. A gente monta a arte e imprime em A4, plastificado ou na prancheta.",
-    href: zap("Olá, G-Code! Quero um cardápio com arte grátis e produção de vocês.\nNome do estabelecimento:\nItens e preços (pode colar a lista):\nQuantidade:\nTamanho: A4 ou outro"),
-    cta: "Mandar itens e preços",
+    desc: "Lanchonete, restaurante, barraca de caipfruta e adega: cole itens e preços escritos, a foto entra automática e você aprova a prévia.",
+    href: "/cardapio",
+    cta: "Montar meu cardápio grátis",
+    interno: true,
+  },
+  {
+    nome: "Cartaz avulso / placa de serviços",
+    desc: "A placa colorida do negócio: nome gigante, serviços em destaque, WhatsApp bem grande e slogan. Monte grátis no site.",
+    href: "/cartaz",
+    cta: "Montar meu cartaz grátis",
+    interno: true,
   },
   {
     nome: "Adesivo e etiqueta",
