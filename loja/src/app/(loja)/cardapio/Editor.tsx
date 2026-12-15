@@ -156,8 +156,8 @@ export default function Editor() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           <input style={inp} value={qtd} onChange={(e) => setQtd(e.target.value)} placeholder="Quantidade" inputMode="numeric" />
           <select style={inp} value={acabamento} onChange={(e) => setAcabamento(e.target.value)}>
-            <option>A4 plastificado</option><option>A4 papel couchê</option><option>A3 plastificado</option>
-            <option>Prancheta A4</option><option>Placa de parede</option>
+            <option>A4 plastificado</option><option>A4 papel couchê</option><option>A3 em 2 folhas A4 plastificadas</option>
+            <option>Prancheta A4</option><option>Faixa de parede 21×60 cm</option>
           </select>
         </div>
 

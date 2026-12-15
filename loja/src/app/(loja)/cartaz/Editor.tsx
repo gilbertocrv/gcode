@@ -24,7 +24,7 @@ export default function Editor() {
   const [foto, setFoto] = useState("");
   const [escrito, setEscrito] = useState("");
   const [qtd, setQtd] = useState("1");
-  const [formato, setFormato] = useState("A3 plastificado");
+  const [formato, setFormato] = useState("A4 plastificado");
 
   const aplicarEscrito = (texto: string) => {
     setEscrito(texto);
@@ -105,14 +105,14 @@ export default function Editor() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           <input style={inp} value={qtd} onChange={(e) => setQtd(e.target.value)} placeholder="Quantidade" inputMode="numeric" />
           <select style={inp} value={formato} onChange={(e) => setFormato(e.target.value)}>
-            <option>A3 plastificado</option><option>A4 plastificado</option><option>A3 em 2 folhas A4</option>
-            <option>Placa PVC</option><option>Lona com ilhós</option>
+            <option>A4 plastificado</option><option>A3 em 2 folhas A4 plastificadas</option><option>Faixa 21×60 cm</option><option>Faixa 21×90 cm</option>
+            <option>Placa PVC (sob encomenda)</option><option>Lona com ilhós (sob encomenda)</option>
           </select>
         </div>
 
         <div style={{ marginTop: 12, background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 12, padding: "10px 14px", color: "#14532d" }}>
-          <b>Arte: grátis · Cartaz A3 plastificado: R$ 19,90 · A4 plastificado: R$ 14,90</b>
-          <div style={{ fontSize: 12 }}>Placa PVC e lona sob orçamento. Valor fechado antes de pagar.</div>
+          <b>Arte: grátis · A4 plastificado: R$ 14,90 · A3 em 2 folhas: R$ 19,90 · Faixa 21×60 cm: R$ 24,90</b>
+          <div style={{ fontSize: 12 }}>Placa PVC e lona são sob encomenda, com prazo combinado. Valor fechado antes de pagar.</div>
         </div>
         <a href={pedido} target="_blank" rel="noopener" style={{ display: "block", textAlign: "center", marginTop: 16, background: "#16a34a", color: "#fff", fontWeight: 800, padding: "13px", borderRadius: 12, textDecoration: "none" }}>
           Pedir produção no WhatsApp
