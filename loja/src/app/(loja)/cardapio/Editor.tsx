@@ -157,7 +157,7 @@ export default function Editor() {
           <input style={inp} value={qtd} onChange={(e) => setQtd(e.target.value)} placeholder="Quantidade" inputMode="numeric" />
           <select style={inp} value={acabamento} onChange={(e) => setAcabamento(e.target.value)}>
             <option>A4 plastificado</option><option>A4 papel fotográfico</option><option>A3 em 2 folhas A4 plastificadas</option>
-            <option>Prancheta A4 (sob encomenda)</option><option>Faixa de parede 21×60 cm (sob encomenda)</option>
+            <option>Prancheta A4 (sob consulta)</option><option>Faixa de parede 21×60 cm (sob consulta)</option>
           </select>
         </div>
 

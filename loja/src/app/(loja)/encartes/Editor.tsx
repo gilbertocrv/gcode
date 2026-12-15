@@ -361,11 +361,11 @@ export default function Editor() {
             <option value="frente e verso">Frente e verso</option>
           </select>
           <select style={inp} value={papel} onChange={(e) => setPapel(e.target.value)} aria-label="Papel">
-            <option value="couchê 90g">couchê 90g (sob encomenda)</option>
-            <option value="couchê 115g">couchê 115g (sob encomenda)</option>
+            <option value="couchê 90g">couchê 90g (sob consulta)</option>
+            <option value="couchê 115g">couchê 115g (sob consulta)</option>
             <option value="sulfite 75g">sulfite 75g</option>
             <option value="fotográfico">fotográfico brilhante</option>
-            {tipo === "cartaz" && <option value="couchê 170g">couchê 170g (sob encomenda)</option>}
+            {tipo === "cartaz" && <option value="couchê 170g">couchê 170g (sob consulta)</option>}
           </select>
         </div>
         {precoTexto && (
