@@ -117,7 +117,7 @@ export default function Editor() {
         <a href={pedido} target="_blank" rel="noopener" style={{ display: "block", textAlign: "center", marginTop: 16, background: "#16a34a", color: "#fff", fontWeight: 800, padding: "13px", borderRadius: 12, textDecoration: "none" }}>
           Pedir produção no WhatsApp
         </a>
-        <p style={{ fontSize: 12, color: "#475569" }}>A montagem é grátis. Respondemos com o total e o prazo antes de você pagar. A tag G-Code sai na versão final.</p>
+        <p style={{ fontSize: 12, color: "#475569" }}>A montagem é grátis. Respondemos com o total e o prazo antes de você pagar. A prévia vai com a tag G-Code; ela só sai na impressão ou no arquivo digital pago.</p>
       </div>
 
       <div>

@@ -388,7 +388,8 @@ export default function Editor() {
         <p style={{ fontSize: 13, color: "#475569" }}>
           A montagem é grátis. Respondemos com o total da impressão e o prazo antes de você pagar. As fotos dos produtos a
           G-Code coloca; se tiver a logo em boa qualidade, mande na conversa. No formato A3, imprimimos em 2 folhas A4:
-          lado a lado para cartaz/parede, ou dobrado como jornal de 4 páginas.
+          lado a lado para cartaz/parede, ou dobrado como jornal de 4 páginas. A prévia vai com a tag G-Code; ela só sai
+          na impressão ou no arquivo digital pago.
         </p>
       </div>
 
