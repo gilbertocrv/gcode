@@ -63,18 +63,18 @@ export default function Grafica() {
     <>
       <section className="band hero-b emp-hero">
         <div className="wrap">
-          <p className="sobre-t">Gráfica G-Code</p>
-          <h1>Arte grátis. Você paga só a produção.</h1>
+          <p className="sobre-t">Gráfica rápida em Barra de Caravelas-BA · envio para todo o Brasil</p>
+          <h1>Sua arte montada de graça. Você paga só a impressão.</h1>
           <p>
-            Mande os dados escritos — ou dite por voz — que a gente monta a arte, você aprova a prévia e só paga a
-            impressão ou a peça produzida. Sem precisar saber design e sem pagar arte separada.
+            Mande os textos escritos ou um áudio. A gente monta seu encarte, cardápio, adesivo ou placa,
+            envia a prévia para aprovação e produz com entrega rápida. Sem pagar arte separada.
           </p>
           <div className="hero-cta">
             <Link className="cta" href="/encartes">
-              Montar encarte grátis
+              Fazer minha arte grátis agora
             </Link>
             <a className="cta2" href="#servicos">
-              Ver serviços da gráfica
+              Ver tabela de serviços
             </a>
           </div>
           <div className="chips0">
@@ -101,7 +101,7 @@ export default function Grafica() {
                 >
                   <h3 style={{ margin: 0 }}>{s.nome}</h3>
                   <p style={{ margin: 0, color: "#475569", flex: 1 }}>{s.desc}</p>
-                  <p style={{ margin: 0, fontWeight: 800, color: "#166534" }}>Arte: grátis · Produção: sob orçamento</p>
+                  <p style={{ margin: 0, fontWeight: 800, color: "#166534" }}>Arte: grátis · Produção: valor fechado antes de pagar</p>
                   {s.interno ? (
                     <Link className="btn" href={s.href} style={{ justifyContent: "center", background: "#166534", color: "#fff" }}>
                       {s.cta}
@@ -111,6 +111,31 @@ export default function Grafica() {
                       {s.cta}
                     </a>
                   )}
+                </article>
+              ))}
+            </div>
+          </section>
+
+
+          <section>
+            <div className="sec">
+              <h2>Veja como fica e monte o seu</h2>
+              <p>Modelos prontos com foto automática — clique e use grátis</p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 16 }}>
+              {[
+                { nome: "Encarte de ofertas", desc: "Mercado, açougue e farmácia com foto e preço em destaque.", href: "/encartes", img: "https://images.pexels.com/photos/6896518/pexels-photo-6896518.jpeg?auto=compress&cs=tinysrgb&w=700" },
+                { nome: "Cardápio", desc: "Lanchonete, comidas, caipfruta e adega, pronto pro balcão.", href: "/cardapio", img: "https://images.pexels.com/photos/33068076/pexels-photo-33068076/free-photo-of-delicious-cheeseburger-with-crispy-french-fries.jpeg?auto=compress&cs=tinysrgb&w=700" },
+                { nome: "Cartaz de serviços", desc: "Nome gigante, serviços e WhatsApp bem grande.", href: "/cartaz", img: "https://images.pexels.com/photos/2702805/pexels-photo-2702805.jpeg?auto=compress&cs=tinysrgb&w=700" },
+              ].map((e) => (
+                <article key={e.nome} style={{ border: "1px solid #e2e8f0", borderRadius: 16, overflow: "hidden", background: "#fff" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={e.img} alt={e.nome} style={{ width: "100%", height: 150, objectFit: "cover", display: "block" }} />
+                  <div style={{ padding: 16 }}>
+                    <h3 style={{ margin: "0 0 6px" }}>{e.nome}</h3>
+                    <p style={{ margin: "0 0 12px", color: "#475569" }}>{e.desc}</p>
+                    <Link className="btn" href={e.href} style={{ justifyContent: "center", background: "#166534", color: "#fff" }}>Usar este modelo grátis</Link>
+                  </div>
                 </article>
               ))}
             </div>
@@ -142,14 +167,15 @@ export default function Grafica() {
 
           <section>
             <div className="sec">
-              <h2>Regras da arte grátis</h2>
-              <p>Para a gente conseguir manter a montagem sem custo</p>
+              <h2>O que está incluso na sua arte grátis</h2>
+              <p>Sem letras miúdas</p>
             </div>
             <ul style={{ lineHeight: 1.9, maxWidth: 760 }}>
-              <li>A arte grátis é a <b>montagem em tema pronto</b>, com logo e textos enviados por você.</li>
-              <li>Criação de logo do zero, ilustração exclusiva e identidade visual completa são serviços à parte.</li>
-              <li>O <b>arquivo final em alta resolução acompanha a produção</b>. Quem quiser só o arquivo digital pode comprar avulso.</li>
-              <li>Cada serviço tem <b>quantidade mínima de produção</b> e até 2 rodadas de ajuste incluídas.</li>
+              <li>✔ <b>Incluso:</b> montagem em tema profissional, com logo e textos enviados por você.</li>
+              <li>✔ <b>Incluso:</b> prévia para aprovação e até 2 rodadas de ajuste antes de produzir.</li>
+              <li>ℹ <b>Opcional:</b> criação de logo do zero, ilustração exclusiva e identidade visual completa.</li>
+              <li>✔ <b>Incluso:</b> arquivo final em alta resolução acompanhando a produção. ℹ Só o arquivo digital, sem impressão, é vendido avulso.</li>
+              <li>ℹ Cada serviço tem <b>quantidade mínima de produção</b>, informada no orçamento antes de pagar.</li>
               <li>Confira nomes, preços e validade na prévia: depois da aprovação, a produção segue exatamente o aprovado.</li>
             </ul>
             <p className="emp-nota">
