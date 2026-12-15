@@ -128,6 +128,19 @@ export default async function Empresas() {
             </p>
           </section>
 
+          <section>
+            <div className="sec">
+              <h2>Encarte de ofertas para a sua loja</h2>
+              <p>Monte o jornal de ofertas grátis no site e pague só pela impressão</p>
+            </div>
+            <p className="emp-nota">
+              Escolha o tema, coloque logo, produtos e preços e veja a prévia na hora.{" "}
+              <Link href="/encartes">
+                <b>Montar meu encarte grátis</b>
+              </Link>
+            </p>
+          </section>
+
           <section className="passos" aria-labelledby="emp-como">
             <div className="sec">
               <h2 id="emp-como">Como funciona o pedido da empresa</h2>
