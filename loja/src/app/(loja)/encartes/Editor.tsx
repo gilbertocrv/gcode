@@ -241,8 +241,11 @@ export default function Editor() {
                 setTema(t);
                 const exemplos = Object.values(EXEMPLO_POR_TEMA);
                 if (exemplos.some((e) => e.loja === loja)) {
-                  setLoja(EXEMPLO_POR_TEMA[t.id].loja);
-                  setProdutos(EXEMPLO_POR_TEMA[t.id].produtos);
+                  const ex = EXEMPLO_POR_TEMA[t.id];
+                  setLoja(ex.loja);
+                  setProdutos(ex.produtos);
+                  const titulos = exemplos.map((e) => e.titulo).filter(Boolean);
+                  if (ex.titulo && (!titulo || titulos.includes(titulo) || titulo === "Ofertas da Semana")) setTitulo(ex.titulo);
                 }
               }}
               style={{
@@ -250,6 +253,7 @@ export default function Editor() {
                 border: tema.id === t.id ? "3px solid #111" : "1px solid #cbd5e1",
                 background: t.faixa, color: t.texto,
               }}
+              title={`Modelo ${t.nome}`}
             >
               {t.nome}
             </button>

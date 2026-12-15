@@ -1,6 +1,8 @@
 /** Encartes e cartazes de oferta: tipos, temas, leitura da lista colada e do pedido que chega no WhatsApp. */
 
-export type Tema = { id: string; nome: string; fundo: string; faixa: string; texto: string; preco: string; destaque: string };
+/** estilo: desenho do cabeçalho, do fundo e do selo de preço. Sem estilo = clássico. */
+export type Estilo = "classico" | "explosao" | "feira" | "black" | "natal" | "azul" | "clean";
+export type Tema = { id: string; nome: string; fundo: string; faixa: string; texto: string; preco: string; destaque: string; estilo?: Estilo };
 export type Produto = { nome: string; marca: string; peso: string; de: string; por: string; unidade: string };
 export type TipoEncarte = "encarte" | "cartaz";
 export type Dados = {
@@ -19,6 +21,12 @@ export const TEMAS: Tema[] = [
   { id: "acougue", nome: "Açougue", fundo: "#fff3f0", faixa: "#a31621", texto: "#ffffff", preco: "#a31621", destaque: "#ffd400" },
   { id: "farmacia", nome: "Farmácia", fundo: "#eef6ff", faixa: "#1256a0", texto: "#ffffff", preco: "#e07b00", destaque: "#ffffff" },
   { id: "ofertas", nome: "Ofertão", fundo: "#fffbe0", faixa: "#d92323", texto: "#ffffff", preco: "#d92323", destaque: "#ffd400" },
+  { id: "explosao", nome: "Explosão de ofertas", fundo: "#ffd400", faixa: "#d61f1f", texto: "#ffe14d", preco: "#c4161c", destaque: "#ffd400", estilo: "explosao" },
+  { id: "feira", nome: "Hortifruti / feira", fundo: "#f4f9e9", faixa: "#1f7a34", texto: "#ffe14d", preco: "#1f5f2a", destaque: "#ffd400", estilo: "feira" },
+  { id: "black", nome: "Black Friday", fundo: "#111111", faixa: "#000000", texto: "#ffd400", preco: "#111111", destaque: "#ffd400", estilo: "black" },
+  { id: "natal", nome: "Natal", fundo: "#7a0f14", faixa: "#a3121b", texto: "#ffffff", preco: "#ffffff", destaque: "#f2c14e", estilo: "natal" },
+  { id: "azul", nome: "Mês da economia", fundo: "#e8f1ff", faixa: "#0b4fb3", texto: "#ffffff", preco: "#ffffff", destaque: "#ffd400", estilo: "azul" },
+  { id: "clean", nome: "Oferta do dia (limpo)", fundo: "#ffffff", faixa: "#f26b1d", texto: "#ffffff", preco: "#f26b1d", destaque: "#f26b1d", estilo: "clean" },
 ];
 
 export const VAZIO: Produto = { nome: "", marca: "", peso: "", de: "", por: "", unidade: "un" };
@@ -33,7 +41,7 @@ export const EXEMPLO: Produto[] = [
 ];
 
 /** Nome e produtos de exemplo de cada tema: trocar o tema troca o exemplo inteiro, não só a cor. */
-export const EXEMPLO_POR_TEMA: Record<string, { loja: string; produtos: Produto[] }> = {
+export const EXEMPLO_POR_TEMA: Record<string, { loja: string; produtos: Produto[]; titulo?: string }> = {
   mercado: { loja: "Mercado Exemplo", produtos: EXEMPLO },
   acougue: {
     loja: "Açougue Exemplo",
@@ -58,6 +66,45 @@ export const EXEMPLO_POR_TEMA: Record<string, { loja: string; produtos: Produto[
     ],
   },
   ofertas: { loja: "Loja Exemplo", produtos: EXEMPLO },
+  explosao: { loja: "Supermercado Exemplo", titulo: "Explosão de ofertas", produtos: EXEMPLO },
+  feira: {
+    loja: "Hortifruti Exemplo",
+    titulo: "Feira da semana",
+    produtos: [
+      { nome: "Banana prata", marca: "", peso: "", de: "6,99", por: "4,99", unidade: "kg" },
+      { nome: "Tomate", marca: "", peso: "", de: "8,99", por: "6,49", unidade: "kg" },
+      { nome: "Cebola", marca: "", peso: "", de: "5,99", por: "3,99", unidade: "kg" },
+      { nome: "Batata inglesa", marca: "", peso: "", de: "6,49", por: "4,79", unidade: "kg" },
+      { nome: "Ovos brancos", marca: "", peso: "bandeja 30", de: "22,90", por: "18,90", unidade: "un" },
+      { nome: "Pão francês", marca: "", peso: "", de: "16,90", por: "13,90", unidade: "kg" },
+    ],
+  },
+  black: {
+    loja: "Mercado Exemplo",
+    titulo: "Black Friday",
+    produtos: [
+      { nome: "Leite integral", marca: "", peso: "1 L", de: "5,99", por: "3,99", unidade: "un" },
+      { nome: "Refrigerante", marca: "", peso: "2 L", de: "9,99", por: "6,99", unidade: "un" },
+      { nome: "Picanha bovina", marca: "", peso: "", de: "69,90", por: "49,90", unidade: "kg" },
+      { nome: "Café torrado", marca: "", peso: "500 g", de: "18,90", por: "12,90", unidade: "un" },
+      { nome: "Arroz tipo 1", marca: "", peso: "5 kg", de: "24,90", por: "17,90", unidade: "un" },
+      { nome: "Óleo de soja", marca: "", peso: "900 ml", de: "7,99", por: "4,99", unidade: "un" },
+    ],
+  },
+  natal: {
+    loja: "Mercado Exemplo",
+    titulo: "Natal de ofertas",
+    produtos: [
+      { nome: "Vinho tinto suave", marca: "", peso: "750 ml", de: "29,90", por: "22,90", unidade: "un" },
+      { nome: "Espumante", marca: "", peso: "660 ml", de: "39,90", por: "29,90", unidade: "un" },
+      { nome: "Costela bovina", marca: "", peso: "", de: "34,90", por: "27,90", unidade: "kg" },
+      { nome: "Queijo mussarela", marca: "", peso: "", de: "49,90", por: "39,90", unidade: "kg" },
+      { nome: "Refrigerante", marca: "", peso: "2 L", de: "9,99", por: "7,49", unidade: "un" },
+      { nome: "Suco de uva integral", marca: "", peso: "1 L", de: "14,90", por: "10,90", unidade: "un" },
+    ],
+  },
+  azul: { loja: "Atacado Exemplo", titulo: "Mês da economia", produtos: EXEMPLO },
+  clean: { loja: "Mercado Exemplo", titulo: "Oferta do dia", produtos: EXEMPLO.slice(0, 4) },
 };
 
 /** Medidas da folha em mm, a partir do texto do tamanho escolhido. */
