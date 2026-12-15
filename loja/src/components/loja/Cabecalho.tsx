@@ -107,6 +107,12 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
                 {destaque.nome}
               </Link>
             )}
+            <Link className="dep quente" href="/grafica">
+              Gráfica · arte grátis
+            </Link>
+            <Link className="dep" href="/encartes">
+              Encarte grátis
+            </Link>
             {menu.departamentos.map((d, i, arr) => {
               const temSub = d.categorias.length + d.colecoes.length > 0;
               const primeiroRapido = !ehAtelie(d) && (i === 0 || ehAtelie(arr[i - 1]));
@@ -180,6 +186,12 @@ export default function Cabecalho({ menu, whatsapp }: { menu: Menu; whatsapp: st
             )}
             <Link className="g-item" href="/c/todos">
               Catálogo completo
+            </Link>
+            <Link className="g-item quente" href="/grafica">
+              Gráfica · arte grátis
+            </Link>
+            <Link className="g-item" href="/encartes">
+              Encarte de ofertas grátis
             </Link>
             {menu.departamentos.map((d, i, arr) => {
               const temSub = d.categorias.length + d.colecoes.length > 0;
