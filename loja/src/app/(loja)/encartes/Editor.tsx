@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { WHATSAPP } from "@/lib/catalogo";
 import {
-  type Produto, type Tema, type TipoEncarte, TEMAS, VAZIO, EXEMPLO, ROTULO_TIPO, lerLista, linhaProduto, medidas,
+  type Produto, type Tema, type TipoEncarte, TEMAS, VAZIO, EXEMPLO, EXEMPLO_POR_TEMA, ROTULO_TIPO, lerLista, linhaProduto, medidas,
 } from "@/lib/encarte";
 import { Escala, Folhas } from "@/components/encarte/Folha";
 
@@ -202,7 +202,7 @@ export default function Editor() {
               key={t}
               onClick={() => escolherTipo(t)}
               style={{
-                padding: "10px", borderRadius: 12, cursor: "pointer", textAlign: "left", background: "#fff",
+                padding: "10px", borderRadius: 12, cursor: "pointer", textAlign: "left", background: "#fff", color: "#111827",
                 border: tipo === t ? "3px solid #111" : "1px solid #cbd5e1",
               }}
             >
@@ -219,7 +219,14 @@ export default function Editor() {
           {TEMAS.map((t) => (
             <button
               key={t.id}
-              onClick={() => setTema(t)}
+              onClick={() => {
+                setTema(t);
+                const exemplos = Object.values(EXEMPLO_POR_TEMA);
+                if (exemplos.some((e) => e.loja === loja)) {
+                  setLoja(EXEMPLO_POR_TEMA[t.id].loja);
+                  setProdutos(EXEMPLO_POR_TEMA[t.id].produtos);
+                }
+              }}
               style={{
                 padding: "9px 14px", borderRadius: 999, cursor: "pointer", fontWeight: 700,
                 border: tema.id === t.id ? "3px solid #111" : "1px solid #cbd5e1",

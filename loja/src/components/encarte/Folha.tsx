@@ -111,7 +111,7 @@ function Cartao({ p, foto, modo, cw, ch, fotoH, cor, destaque }: { p: Produto; f
       )}
       <Foto src={foto} modo={modo} alt={nomeCompleto(p)} h={fotoH} />
       <div>
-        <div style={{ fontWeight: 800, fontSize: `${ajusta(p.nome, cw * 0.88, ch * 0.085)}mm`, lineHeight: 1.1, textTransform: "uppercase" }}>{p.nome}</div>
+        <div style={{ color: "#1e293b", fontWeight: 800, fontSize: `${ajusta(p.nome, cw * 0.88, ch * 0.085)}mm`, lineHeight: 1.1, textTransform: "uppercase" }}>{p.nome}</div>
         <div style={{ fontSize: `${Math.min(ch * 0.055, 4)}mm`, color: "#475569", marginTop: "0.5mm" }}>{[p.marca, p.peso].filter(Boolean).join(" · ")}</div>
       </div>
       <div>
@@ -133,7 +133,7 @@ function PaginaCartaz({ d, p, foto, logo, modo }: { d: Dados; p: Produto; foto?:
       </div>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", padding: `${h * 0.03}mm ${w * 0.07}mm` }}>
         <div style={{ textAlign: "center", width: "100%" }}>
-          <div style={{ fontWeight: 900, fontSize: `${ajusta(p.nome || "Produto", w * 0.86, h * 0.085)}mm`, lineHeight: 1.02, textTransform: "uppercase" }}>{p.nome || "Produto"}</div>
+          <div style={{ color: "#1e293b", fontWeight: 900, fontSize: `${ajusta(p.nome || "Produto", w * 0.86, h * 0.085)}mm`, lineHeight: 1.02, textTransform: "uppercase" }}>{p.nome || "Produto"}</div>
           <div style={{ fontSize: `${h * 0.03}mm`, fontWeight: 700, color: "#334155", marginTop: "2mm" }}>{[p.marca, p.peso].filter(Boolean).join(" · ")}</div>
         </div>
         <div style={{ width: "62%" }}>
@@ -150,7 +150,7 @@ function PaginaCartaz({ d, p, foto, logo, modo }: { d: Dados; p: Produto; foto?:
           ) : (
             <div style={{ fontWeight: 900, fontSize: `${h * 0.028}mm` }}>{d.loja}</div>
           )}
-          <div style={{ fontWeight: 800, fontSize: `${h * 0.02}mm`, textAlign: "right", maxWidth: "58%" }}>{d.validade}</div>
+          <div style={{ color: "#1e293b", fontWeight: 800, fontSize: `${h * 0.02}mm`, textAlign: "right", maxWidth: "58%" }}>{d.validade}</div>
         </div>
       </div>
     </div>
