@@ -16,11 +16,11 @@ const rot: React.CSSProperties = { display: "block", fontSize: 13, fontWeight: 7
 
 export default function Editor() {
   const [tema, setTema] = useState(TEMAS[0]);
-  const [nome, setNome] = useState("Seu Negócio");
-  const [servicos, setServicos] = useState("Lanches\nAçaí\nSucos naturais\nDelivery");
-  const [destaque, setDestaque] = useState("Aberto todos os dias");
-  const [zap, setZap] = useState("(73) 90000-0000");
-  const [slogan, setSlogan] = useState("Peça pelo WhatsApp!");
+  const [nome, setNome] = useState("G-Code");
+  const [servicos, setServicos] = useState("Gravação a laser\nEncarte de ofertas\nCardápio plastificado\nImpressão 3D\nChaveiro personalizado");
+  const [destaque, setDestaque] = useState("Arte grátis · pague só a produção");
+  const [zap, setZap] = useState("(73) 98806-2663");
+  const [slogan, setSlogan] = useState("Laser, gráfica e 3D em um só lugar!");
   const [foto, setFoto] = useState("");
   const [escrito, setEscrito] = useState("");
   const [qtd, setQtd] = useState("1");
@@ -78,7 +78,7 @@ export default function Editor() {
 
         <label style={rot}>2 · Cole tudo escrito (ou preencha abaixo)</label>
         <textarea style={{ ...inp, minHeight: 110 }} value={escrito} onChange={(e) => aplicarEscrito(e.target.value)}
-          placeholder={"Nome: Lanchonete da Praça\nServiços:\nLanches\nAçaí\nSucos naturais\nDelivery\nDestaque: Aberto todos os dias\nWhatsApp: (73) 90000-0000\nSlogan: Peça pelo WhatsApp!"} />
+          placeholder={"Nome: G-Code\nServiços:\nGravação a laser\nEncarte de ofertas\nCardápio plastificado\nImpressão 3D\nDestaque: Arte grátis · pague só a produção\nWhatsApp: (73) 98806-2663\nSlogan: Laser, gráfica e 3D em um só lugar!"} />
 
         <label style={rot}>Nome do negócio</label>
         <input style={inp} value={nome} onChange={(e) => setNome(e.target.value)} />
