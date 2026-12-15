@@ -160,6 +160,22 @@ export default function Editor() {
   const validos = produtos.filter((p) => p.nome.trim());
   const folhas = tipo === "cartaz" ? Math.max(validos.length, 1) : 1;
 
+
+  const precoEstimado = useMemo(() => {
+    const n = Number(qtd);
+    if (!n) return null;
+    const tabela: Record<number, number> = { 50: 59.9, 100: 99.9, 250: 179.9, 500: 299.9, 1000: 499.9 };
+    let base = tabela[n] ?? n * 0.6;
+    if (tipo === "cartaz") base = n * folhas * 4.9;
+    if (tamanho === "A5") base *= 0.7;
+    if (tamanho.startsWith("A3 montado")) base *= 1.8;
+    if (tamanho.startsWith("A3 dobrado")) base *= 3.2;
+    if (papel.startsWith("couchê")) base *= 1.4;
+    if (lados === "frente e verso") base *= 1.7;
+    return Math.round(base * 100) / 100;
+  }, [qtd, tipo, folhas, tamanho, papel, lados]);
+  const precoTexto = precoEstimado ? precoEstimado.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : null;
+
   const pedido = useMemo(() => {
     const qtdTexto = tipo === "cartaz" ? `${qtd} de cada cartaz` : `${qtd} unidades`;
     return [
@@ -174,6 +190,7 @@ export default function Editor() {
       ...validos.map(linhaProduto),
       "",
       `Impressão: ${qtdTexto} · ${tamanho} · ${lados} · papel ${papel}`,
+      precoTexto ? `Valor estimado no site: ${precoTexto}` : null,
       cliente ? `Nome: ${cliente}` : null,
       zapCliente ? `Meu WhatsApp: ${zapCliente}` : null,
       logo ? "Tenho logo: vou mandar o arquivo aqui na conversa." : null,
@@ -181,7 +198,7 @@ export default function Editor() {
     ]
       .filter((l) => l !== null)
       .join("\n");
-  }, [validos, tipo, loja, tema, titulo, validade, rodape, qtd, tamanho, lados, papel, cliente, zapCliente, logo]);
+  }, [validos, tipo, loja, tema, titulo, validade, rodape, qtd, tamanho, lados, papel, cliente, zapCliente, logo, precoTexto]);
 
   const dados = { tipo, tema, loja, titulo, validade, rodape, produtos, tamanho };
   const m = medidas(tamanho);
@@ -350,6 +367,12 @@ export default function Editor() {
             {tipo === "cartaz" && <option>couchê 170g (mais firme)</option>}
           </select>
         </div>
+        {precoTexto && (
+          <div style={{ marginTop: 10, background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 12, padding: "10px 14px", color: "#14532d" }}>
+            <b>Arte: grátis · Impressão estimada: {precoTexto}</b>
+            <div style={{ fontSize: 12 }}>Valor fechado e prazo confirmados no WhatsApp antes de pagar.</div>
+          </div>
+        )}
         <input style={{ ...inp, marginTop: 8 }} value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Seu nome" />
         <input style={{ ...inp, marginTop: 8 }} value={zapCliente} onChange={(e) => setZapCliente(e.target.value)} placeholder="Seu WhatsApp" inputMode="tel" />
         <a
