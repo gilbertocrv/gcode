@@ -32,6 +32,34 @@ export const EXEMPLO: Produto[] = [
   { nome: "Leite integral", marca: "Piracanjuba", peso: "1 L", de: "5,99", por: "4,79", unidade: "un" },
 ];
 
+/** Nome e produtos de exemplo de cada tema: trocar o tema troca o exemplo inteiro, não só a cor. */
+export const EXEMPLO_POR_TEMA: Record<string, { loja: string; produtos: Produto[] }> = {
+  mercado: { loja: "Mercado Exemplo", produtos: EXEMPLO },
+  acougue: {
+    loja: "Açougue Exemplo",
+    produtos: [
+      { nome: "Picanha bovina", marca: "", peso: "", de: "69,90", por: "54,90", unidade: "kg" },
+      { nome: "Frango inteiro", marca: "", peso: "", de: "14,90", por: "11,90", unidade: "kg" },
+      { nome: "Linguiça toscana", marca: "", peso: "", de: "24,90", por: "19,90", unidade: "kg" },
+      { nome: "Costela bovina", marca: "", peso: "", de: "34,90", por: "27,90", unidade: "kg" },
+      { nome: "Filé de peito", marca: "", peso: "", de: "21,90", por: "17,90", unidade: "kg" },
+      { nome: "Carne moída", marca: "", peso: "", de: "32,90", por: "25,90", unidade: "kg" },
+    ],
+  },
+  farmacia: {
+    loja: "Farmácia Exemplo",
+    produtos: [
+      { nome: "Dipirona 500mg", marca: "", peso: "20 comp", de: "12,90", por: "8,90", unidade: "un" },
+      { nome: "Vitamina C", marca: "", peso: "20 comp", de: "24,90", por: "17,90", unidade: "un" },
+      { nome: "Protetor solar FPS 50", marca: "", peso: "", de: "59,90", por: "44,90", unidade: "un" },
+      { nome: "Shampoo", marca: "", peso: "350 ml", de: "22,90", por: "16,90", unidade: "un" },
+      { nome: "Fralda infantil", marca: "", peso: "pacote", de: "49,90", por: "39,90", unidade: "un" },
+      { nome: "Álcool 70%", marca: "", peso: "500 ml", de: "9,90", por: "6,90", unidade: "un" },
+    ],
+  },
+  ofertas: { loja: "Loja Exemplo", produtos: EXEMPLO },
+};
+
 /** Medidas da folha em mm, a partir do texto do tamanho escolhido. */
 export function medidas(tamanho: string): { w: number; h: number; css: string } {
   if (tamanho.startsWith("A5")) return { w: 148, h: 210, css: "A5" };
