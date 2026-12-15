@@ -14,8 +14,8 @@ export default function Encartes() {
         <p className="sobre-t">Encarte de ofertas · montagem grátis</p>
         <h1 style={{ margin: "6px 0" }}>Monte o jornal de ofertas da sua loja</h1>
         <p style={{ maxWidth: 720 }}>
-          Escolha o tema, coloque a logo, os produtos e os preços e veja a prévia na hora — sem pagar nada pela
-          montagem. Você só paga se quiser imprimir com a G-Code. O arquivo final em alta resolução acompanha o
+          Escolha o tema e escreva só o produto, a marca, o peso e o preço — as fotos dos produtos a G-Code coloca,
+          em alta qualidade. Veja a prévia na hora, sem pagar nada pela montagem. Você só paga se quiser imprimir com a G-Code. O arquivo final em alta resolução acompanha o
           pedido de impressão.
         </p>
         <Editor />
