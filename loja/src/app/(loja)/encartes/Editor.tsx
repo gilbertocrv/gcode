@@ -256,7 +256,7 @@ export default function Editor() {
 
         <label style={rot}>4 · Produtos e preços (até 12)</label>
         <p style={{ fontSize: 13, color: "#475569", margin: "0 0 8px" }}>
-          Escreva só o produto, a marca, o peso e o preço. <b>As fotos a G-Code coloca</b>, em alta qualidade, pela marca e
+          Escreva só o produto, a marca, o peso e o preço. <b>A foto entra automática</b> pelo nome do produto; na montagem final a G-Code coloca a imagem em alta qualidade, pela marca e
           pelo peso que você informar.
         </p>
         <details open style={{ marginBottom: 10 }}>
