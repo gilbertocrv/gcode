@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Editor from "./Editor";
 export const metadata: Metadata = {
   title: "Cardápio grátis · monte e pague só a produção · G-Code",
-  description: "Monte o cardápio da lanchonete, restaurante, barraca de caipfruta ou adega grátis, com foto automática dos itens. Você paga só a impressão na G-Code.",
+  description: "Monte o cardápio da lanchonete, restaurante, barraca de caipifruta ou adega grátis, com foto automática dos itens. Você paga só a impressão na G-Code.",
 };
 export default function Cardapio() {
   return (

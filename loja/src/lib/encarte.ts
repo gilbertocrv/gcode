@@ -181,7 +181,7 @@ const BANCO: [string, string[]][] = [
   ["feijoada", ["feijoada", "feijao", "feijão", "dobradinha", "sarapatel"]],
   ["peixe", ["moqueca", "peixada"]], ["salada", ["salada"]], ["sopa", ["sopa", "caldo", "cuscuz"]],
   ["bolo", ["bolo", "torta doce", "pudim"]], ["acai", ["acai", "açaí"]], ["sorvete", ["sorvete", "picole", "picolé"]],
-  ["caipirinha", ["caipirinha", "caipfruta", "caipifruta", "caipirosca"]],
+  ["caipirinha", ["caipirinha", "caipifruta", "caipifruta", "caipirosca"]],
   ["vinho", ["vinho", "espumante"]], ["whisky", ["whisky", "whiskey"]], ["vodka", ["vodka"]],
   ["gin", ["gin"]], ["energetico", ["energetico", "energético", "red bull"]],
   ["milkshake", ["milkshake", "milk shake"]], ["vitamina-fruta", ["vitamina de", "smoothie"]],
