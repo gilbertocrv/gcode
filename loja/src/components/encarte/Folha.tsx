@@ -34,9 +34,20 @@ const ajusta = (texto: string, largura: number, max: number, linhas = 2) =>
   Math.max(2.4, Math.min(max, (largura * linhas * 1.45) / Math.max(texto.length, 4)));
 
 function Foto({ src, modo, alt, h }: { src?: string; modo: Props["modo"]; alt: string; h: number }) {
+  const [tentativa, setTentativa] = useState(0);
   if (src)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={alt} style={{ width: "100%", height: `${h}mm`, objectFit: "contain", display: "block" }} />;
+    return (
+      <img
+        key={`${src}-${tentativa}`}
+        src={tentativa ? `${src}${src.includes("?") ? "&" : "?"}v=${tentativa}` : src}
+        alt={alt}
+        loading="eager"
+        referrerPolicy="no-referrer"
+        onError={() => tentativa < 2 && setTimeout(() => setTentativa(tentativa + 1), 600)}
+        style={{ width: "100%", height: `${h}mm`, objectFit: "contain", display: "block" }}
+      />
+    );
   if (modo === "montagem") return <div style={{ height: `${h * 0.35}mm` }} />;
   return (
     <div style={{ height: `${h}mm`, display: "grid", placeItems: "center", background: "#f1f5f9", borderRadius: "2mm", color: "#94a3b8", fontSize: `${Math.max(2.2, h * 0.12)}mm`, fontWeight: 700, textAlign: "center", lineHeight: 1.2 }}>

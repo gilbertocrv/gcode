@@ -33,6 +33,7 @@ export default function Editor() {
   const [ouvindo, setOuvindo] = useState(false);
   const [avisoVoz, setAvisoVoz] = useState("");
   const [validadeData, setValidadeData] = useState("");
+  const [atualizar, setAtualizar] = useState(0);
 
   useEffect(() => {
     try {
@@ -368,7 +369,12 @@ export default function Editor() {
       </div>
 
       <div className="enc-previa">
-        <label style={rot}>Prévia · tema {tema.nome}{tipo === "cartaz" && folhas > 1 ? ` · cartaz ${pag + 1} de ${folhas}` : ""}</label>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <label style={rot}>Prévia · tema {tema.nome}{tipo === "cartaz" && folhas > 1 ? ` · cartaz ${pag + 1} de ${folhas}` : ""}</label>
+          <button onClick={() => setAtualizar(atualizar + 1)} style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid #cbd5e1", background: "#fff", color: "#111827", fontWeight: 800, cursor: "pointer" }}>
+            ↻ Atualizar prévia
+          </button>
+        </div>
         {tipo === "cartaz" && folhas > 1 && (
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
             {validos.map((p, i) => (
@@ -383,7 +389,7 @@ export default function Editor() {
           </div>
         )}
         <Escala w={m.w} h={m.h}>
-          <Folhas dados={dadosPagina} logo={logo} modo="cliente" />
+          <Folhas key={atualizar} dados={dadosPagina} logo={logo} modo="cliente" />
         </Escala>
         <p style={{ fontSize: 12, color: "#64748b", marginTop: 8 }}>
           Prévia ilustrativa. As fotos entram na versão final: a G-Code monta com imagens em alta qualidade e manda a prova
