@@ -170,7 +170,7 @@ export default function Editor() {
             <img src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(linkDigital)}`} alt="QR do cardápio digital" style={{ width: 180, height: 180 }} />
             <div style={{ fontSize: 12, wordBreak: "break-all", marginTop: 8 }}><a href={linkDigital} target="_blank" rel="noopener">{linkDigital}</a></div>
             <button onClick={() => navigator.clipboard?.writeText(linkDigital)} style={{ marginTop: 8, padding: "8px 14px", borderRadius: 10, border: "1px solid #94a3b8", background: "#fff", cursor: "pointer", fontWeight: 700 }}>Copiar link</button>
-            <div style={{ fontSize: 12, color: "#475569", marginTop: 6 }}>Imprima o QR na plaquinha de mesa. Mudou preço? Gere um link novo.</div>
+            <div style={{ fontSize: 12, color: "#475569", marginTop: 6 }}>Imprima o QR na plaquinha de mesa. Cardápio digital G-Code: R$ 29,90/mês, sem fidelidade — implantação grátis com cardápio impresso + placa QR.</div>
           </div>
         )}
 
