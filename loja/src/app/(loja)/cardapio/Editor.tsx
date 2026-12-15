@@ -42,7 +42,7 @@ const TEMAS: Tema[] = [
     ],
   },
   {
-    id: "caipfruta", nome: "Barraca de caipfruta", fundo: "#f0fdf4", faixa: "#15803d", destaque: "#fde047", foto: fotoDoProduto("caipirinha") ?? "", exemplo: "Barraca Exemplo",
+    id: "caipifruta", nome: "Barraca de caipifruta", fundo: "#f0fdf4", faixa: "#15803d", destaque: "#fde047", foto: fotoDoProduto("caipirinha") ?? "", exemplo: "Barraca Exemplo",
     secoes: [
       { titulo: "Caipfrutas", itens: [
         { nome: "Caipfruta de morango", desc: "vodka, morango e leite condensado", preco: "18,00" },
