@@ -216,7 +216,7 @@ const BANCO: [string, string[]][] = [
   ["acucar", ["acucar", "açúcar"]], ["cafe", ["cafe", "café"]], ["leite", ["leite"]],
   ["macarrao", ["macarrao", "macarrão", "espaguete", "massa"]], ["farinha", ["farinha", "fuba", "fubá"]],
   ["ovos", ["ovo"]], ["banana", ["banana"]], ["tomate", ["tomate"]], ["cebola", ["cebola"]],
-  ["batata", ["batata"]], ["pao", ["pao", "pão"]],
+  ["batata", ["batata"]], ["pao-frances", ["pao frances", "pão francês", "pao de sal", "pão de sal"]], ["pao", ["pao", "pão"]],
   ["cerveja", ["cerveja", "long neck"]], ["refrigerante", ["refrigerante", "coca", "guarana", "guaraná", "suco"]],
   ["shampoo", ["shampoo", "condicionador"]],
   ["alcool", ["alcool", "álcool"]], ["vitamina", ["vitamina", "suplemento"]],
@@ -233,7 +233,7 @@ const BANCO: [string, string[]][] = [
   ["gin", ["gin"]], ["energetico", ["energetico", "energético", "red bull"]],
   ["milkshake", ["milkshake", "milk shake"]], ["vitamina-fruta", ["vitamina de", "smoothie"]],
   ["suco", ["suco", "laranja", "limao", "limão", "maracuja", "maracujá"]], ["agua", ["agua mineral", "água mineral", "agua de coco", "água de coco"]],
-  ["presunto", ["presunto", "apresuntado"]], ["fralda", ["fralda"]], ["protetor-solar", ["protetor solar", "bronzeador"]],
+  ["sabao-po", ["sabao em po", "sabão em pó", "lava roupas", "lava-roupas"]], ["papel-higienico", ["papel higienico", "papel higiênico"]], ["presunto", ["presunto", "apresuntado"]], ["fralda", ["fralda"]], ["protetor-solar", ["protetor solar", "bronzeador"]],
   ["remedio", ["dipirona", "paracetamol", "remedio", "remédio", "comprimido"]],
 ];
 
@@ -293,7 +293,10 @@ const URLS: Record<string, string> = {
   "presunto": "https://static.vecteezy.com/ti/fotos-gratis/p2/11040692-fatias-de-presunto-cozido-gratis-foto.jpg",
   "fralda": "https://imgs.casasbahia.com.br/1572378516/1xg.jpg",
   "protetor-solar": "https://saudeemdia.com.br/wp-content/uploads/2024/06/Protetor-solar-1024x576.jpg",
-  "feijao": "https://noticias.broto.com.br/wp-content/uploads/2026/02/brs-elo-fc424-feijao-carioca-graos.jpg"
+  "feijao": "https://noticias.broto.com.br/wp-content/uploads/2026/02/brs-elo-fc424-feijao-carioca-graos.jpg",
+  "sabao-po": "https://destro.fbitsstatic.net/img/p/sabao-em-po-netz-caixa-800g-86508/273505.jpg?w=500&h=500&v=202501231555&qs=ignore",
+  "papel-higienico": "https://assets.sistemawbuy.com.br/arquivos/a4a75235b66c62de0ded2fae09d733ac/produtos/66b27c3c0d6e2/20240806164128-66b27c68611a7_mini.jpg",
+  "pao-frances": "https://moinhoreisa.com.br/wp-content/uploads/2025/03/paofrancesculturaetradicao1-768x444.webp"
 };
 
 export function fotoDoProduto(nome: string): string | undefined {
