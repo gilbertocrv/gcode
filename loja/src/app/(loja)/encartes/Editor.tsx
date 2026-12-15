@@ -21,6 +21,21 @@ export default function Editor() {
   const [rodape, setRodape] = useState("Rua Exemplo, 123 · WhatsApp (73) 90000-0000");
   const [logo, setLogo] = useState("");
   const [produtos, setProdutos] = useState<Produto[]>(EXEMPLO);
+  const [fotosMarca, setFotosMarca] = useState<Record<number, string>>({});
+  const [candidatas, setCandidatas] = useState<Record<number, string[]>>({});
+  const [buscandoFoto, setBuscandoFoto] = useState(-1);
+  const buscarFotoMarca = async (i: number) => {
+    const p = produtos[i];
+    const q = [p.nome, p.marca, p.peso].filter(Boolean).join(" ");
+    if (q.trim().length < 3) return;
+    setBuscandoFoto(i);
+    try {
+      const r = await fetch(`/api/foto-marca?q=${encodeURIComponent(q)}`);
+      const d = await r.json();
+      setCandidatas((c) => ({ ...c, [i]: d.fotos ?? [] }));
+    } catch { setCandidatas((c) => ({ ...c, [i]: [] })); }
+    setBuscandoFoto(-1);
+  };
   const [qtd, setQtd] = useState("100");
   const [tamanho, setTamanho] = useState("A4");
   const [lados, setLados] = useState("frente");
@@ -241,11 +256,8 @@ export default function Editor() {
                 setTema(t);
                 const exemplos = Object.values(EXEMPLO_POR_TEMA);
                 if (exemplos.some((e) => e.loja === loja)) {
-                  const ex = EXEMPLO_POR_TEMA[t.id];
-                  setLoja(ex.loja);
-                  setProdutos(ex.produtos);
-                  const titulos = exemplos.map((e) => e.titulo).filter(Boolean);
-                  if (ex.titulo && (!titulo || titulos.includes(titulo) || titulo === "Ofertas da Semana")) setTitulo(ex.titulo);
+                  setLoja(EXEMPLO_POR_TEMA[t.id].loja);
+                  setProdutos(EXEMPLO_POR_TEMA[t.id].produtos);
                 }
               }}
               style={{
@@ -253,7 +265,6 @@ export default function Editor() {
                 border: tema.id === t.id ? "3px solid #111" : "1px solid #cbd5e1",
                 background: t.faixa, color: t.texto,
               }}
-              title={`Modelo ${t.nome}`}
             >
               {t.nome}
             </button>
@@ -336,6 +347,19 @@ export default function Editor() {
               <input style={inp} value={p.por} onChange={(e) => mudar(i, "por", e.target.value)} placeholder="por R$" inputMode="decimal" aria-label="Preço da oferta" />
               <input style={inp} value={p.unidade} onChange={(e) => mudar(i, "unidade", e.target.value)} placeholder="un" aria-label="Unidade" />
             </div>
+            <button onClick={() => buscarFotoMarca(i)} style={{ marginTop: 6, padding: "6px 10px", borderRadius: 10, border: "1px solid #94a3b8", background: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 13 }}>
+              {buscandoFoto === i ? "Buscando foto da marca…" : "🔎 Buscar foto da marca"}
+            </button>
+            {candidatas[i] && candidatas[i].length === 0 && <span style={{ fontSize: 12, color: "#64748b", marginLeft: 8 }}>Não achei — a foto ilustrativa continua.</span>}
+            {candidatas[i] && candidatas[i].length > 0 && (
+              <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+                {candidatas[i].map((u) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={u} src={u} alt="Foto da marca" onClick={() => setFotosMarca((f) => ({ ...f, [i]: u }))}
+                    style={{ width: 64, height: 64, objectFit: "contain", border: fotosMarca[i] === u ? "3px solid #166534" : "1px solid #cbd5e1", borderRadius: 10, cursor: "pointer", background: "#fff" }} />
+                ))}
+              </div>
+            )}
           </div>
         ))}
         {produtos.length < 12 && (
@@ -418,7 +442,7 @@ export default function Editor() {
           </div>
         )}
         <Escala w={m.w} h={m.h}>
-          <Folhas key={atualizar} dados={dadosPagina} logo={logo} modo="cliente" />
+          <Folhas key={atualizar} dados={dadosPagina} logo={logo} modo="cliente"  fotos={tipo === "cartaz" ? { 0: fotosMarca[produtos.indexOf(validos[pag])] } : fotosMarca} />
         </Escala>
         <p style={{ fontSize: 12, color: "#64748b", marginTop: 8 }}>
           Prévia ilustrativa. As fotos entram na versão final: a G-Code monta com imagens em alta qualidade e manda a prova
