@@ -159,7 +159,12 @@ export default function Editor() {
   }, [produtos, loja, tema, titulo, validade, validadeData, rodape, qtd, tamanho, lados, papel, cliente, zapCliente]);
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 24, marginTop: 18 }}>
+    <div className="enc-grid">
+      <style>{`
+        .enc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:18px}
+        .enc-previa{position:sticky;top:12px;align-self:start}
+        @media(max-width:860px){.enc-previa{order:-1;position:static}}
+      `}</style>
       <div>
         <label style={rot}>1 · Tema</label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -313,8 +318,8 @@ export default function Editor() {
         </p>
       </div>
 
-      <div>
-        <label style={rot}>Prévia do encarte</label>
+      <div className="enc-previa">
+        <label style={rot}>Prévia do encarte · tema {tema.nome}</label>
         <div
           style={{
             background: tema.fundo, border: "1px solid #cbd5e1", borderRadius: 14, overflow: "hidden",
