@@ -2,64 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { WHATSAPP } from "@/lib/catalogo";
-
-type Tema = { id: string; nome: string; fundo: string; faixa: string; texto: string; preco: string };
-type Produto = { nome: string; de: string; por: string; unidade: string; foto: string };
-
-const TEMAS: Tema[] = [
-  { id: "mercado", nome: "Mercado", fundo: "#fff8e6", faixa: "#1d7a3a", texto: "#ffffff", preco: "#d92323" },
-  { id: "acougue", nome: "Açougue", fundo: "#fff3f0", faixa: "#a31621", texto: "#ffffff", preco: "#a31621" },
-  { id: "farmacia", nome: "Farmácia", fundo: "#eef6ff", faixa: "#1256a0", texto: "#ffffff", preco: "#e07b00" },
-  { id: "ofertas", nome: "Ofertão", fundo: "#fffbe0", faixa: "#ffd400", texto: "#111111", preco: "#d92323" },
-];
-
-const VAZIO: Produto = { nome: "", de: "", por: "", unidade: "un", foto: "" };
-const EXEMPLO: Produto[] = [
-  { nome: "Arroz tipo 1 · 5 kg", de: "24,90", por: "19,90", unidade: "un", foto: "" },
-  { nome: "Feijão carioca · 1 kg", de: "8,49", por: "6,99", unidade: "un", foto: "" },
-  { nome: "Óleo de soja · 900 ml", de: "7,99", por: "5,89", unidade: "un", foto: "" },
-  { nome: "Açúcar cristal · 1 kg", de: "5,49", por: "4,29", unidade: "un", foto: "" },
-  { nome: "Café torrado · 500 g", de: "18,90", por: "14,90", unidade: "un", foto: "" },
-  { nome: "Leite integral · 1 L", de: "5,99", por: "4,79", unidade: "un", foto: "" },
-];
-
-
-// Le a lista escrita que o cliente cola (texto do WhatsApp, bloco de notas ou
-// planilha copiada). Aceita, por linha:
-//   Arroz tipo 1 5kg - de 24,90 por 19,90
-//   Feijão carioca 1kg R$ 6,99
-//   Óleo de soja 900ml;7,99;5,89;un   (ou colunas separadas por TAB)
-export function lerListaEscrita(texto: string): { produtos: Produto[]; ignoradas: number } {
-  const preco = (v: string) => v.replace(".", ",");
-  const produtos: Produto[] = [];
-  let ignoradas = 0;
-  for (const linhaBruta of texto.split(/\r?\n/)) {
-    const linha = linhaBruta.trim();
-    if (!linha || /^produto\b/i.test(linha)) continue;
-    let nome = "", de = "", por = "", unidade = "un";
-    const colunas = linha.split(/[;\t]/).map((c) => c.trim()).filter(Boolean);
-    if (colunas.length >= 2 && /\d+[.,]\d{2}/.test(colunas[1])) {
-      nome = colunas[0];
-      const precos = colunas.slice(1).filter((c) => /\d+[.,]\d{2}/.test(c));
-      if (precos.length >= 2) { de = preco(precos[0].match(/\d+[.,]\d{2}/)![0]); por = preco(precos[1].match(/\d+[.,]\d{2}/)![0]); }
-      else if (precos.length === 1) por = preco(precos[0].match(/\d+[.,]\d{2}/)![0]);
-      const un = colunas.find((c) => /^(un|kg|g|ml|l|lt|dz|cx|pc)$/i.test(c));
-      if (un) unidade = un.toLowerCase();
-    } else {
-      const precos = [...linha.matchAll(/\d+[.,]\d{2}/g)].map((m) => m[0]);
-      if (!precos.length) { ignoradas++; continue; }
-      nome = linha.slice(0, linha.indexOf(precos[0])).replace(/[-–—:]?\s*(de\s*)?(r\$\s*)?$/i, "").trim();
-      if (precos.length >= 2) { de = preco(precos[0]); por = preco(precos[1]); } else por = preco(precos[0]);
-      const un = linha.slice(linha.lastIndexOf(precos[precos.length - 1])).match(/\b(kg|g|ml|lt|l|un|dz|cx|pc)\b/i);
-      if (un) unidade = un[1].toLowerCase();
-    }
-    nome = nome.replace(/^[-•*]\s*/, "").trim();
-    if (!nome || !por) { ignoradas++; continue; }
-    produtos.push({ nome, de, por, unidade, foto: "" });
-    if (produtos.length >= 12) break;
-  }
-  return { produtos, ignoradas };
-}
+import {
+  type Produto, type Tema, type TipoEncarte, TEMAS, VAZIO, EXEMPLO, ROTULO_TIPO, lerLista, linhaProduto, medidas,
+} from "@/lib/encarte";
+import { Escala, Folhas } from "@/components/encarte/Folha";
 
 const inp: React.CSSProperties = {
   width: "100%", padding: "9px 10px", borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 14,
@@ -67,7 +13,8 @@ const inp: React.CSSProperties = {
 const rot: React.CSSProperties = { display: "block", fontSize: 13, fontWeight: 700, margin: "12px 0 5px" };
 
 export default function Editor() {
-  const [tema, setTema] = useState(TEMAS[0]);
+  const [tipo, setTipo] = useState<TipoEncarte>("encarte");
+  const [tema, setTema] = useState<Tema>(TEMAS[0]);
   const [loja, setLoja] = useState("Mercado Exemplo");
   const [titulo, setTitulo] = useState("Ofertas da Semana");
   const [validade, setValidade] = useState("Válido até domingo ou enquanto durar o estoque");
@@ -80,8 +27,8 @@ export default function Editor() {
   const [papel, setPapel] = useState("couchê 90g");
   const [cliente, setCliente] = useState("");
   const [zapCliente, setZapCliente] = useState("");
-  const [layout, setLayout] = useState<"jornal" | "cartaz">("jornal");
-  const [listaEscrita, setListaEscrita] = useState("");
+  const [lista, setLista] = useState("");
+  const [pagina, setPagina] = useState(0);
   const [avisoLista, setAvisoLista] = useState("");
   const [validadeData, setValidadeData] = useState("");
 
@@ -90,12 +37,13 @@ export default function Editor() {
       const salvo = localStorage.getItem("gcode-encarte");
       if (salvo) {
         const d = JSON.parse(salvo);
+        if (d.tipo === "cartaz" || d.tipo === "encarte") setTipo(d.tipo);
         if (d.loja) setLoja(d.loja);
         if (d.titulo) setTitulo(d.titulo);
         if (d.validade) setValidade(d.validade);
         if (d.rodape) setRodape(d.rodape);
         if (Array.isArray(d.produtos) && d.produtos.length)
-          setProdutos(d.produtos.map((p: Produto) => ({ ...p, foto: "" })));
+          setProdutos(d.produtos.map((p: Partial<Produto>) => ({ ...VAZIO, ...p })));
         const t = TEMAS.find((x) => x.id === d.tema);
         if (t) setTema(t);
       }
@@ -104,12 +52,18 @@ export default function Editor() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(
-        "gcode-encarte",
-        JSON.stringify({ tema: tema.id, loja, titulo, validade, rodape, produtos: produtos.map(({ foto, ...p }) => p) }),
-      );
+      localStorage.setItem("gcode-encarte", JSON.stringify({ tipo, tema: tema.id, loja, titulo, validade, rodape, produtos }));
     } catch {}
-  }, [tema, loja, titulo, validade, rodape, produtos]);
+  }, [tipo, tema, loja, titulo, validade, rodape, produtos]);
+
+  const escolherTipo = (t: TipoEncarte) => {
+    setTipo(t);
+    setPagina(0);
+    if (t === "cartaz" && titulo === "Ofertas da Semana") setTitulo("Oferta");
+    if (t === "encarte" && titulo === "Oferta") setTitulo("Ofertas da Semana");
+    if (t === "cartaz" && tamanho.startsWith("A3")) setTamanho("A4");
+    setQtd(t === "cartaz" ? "1" : "100");
+  };
 
   const fotoDe = (arquivo: File | undefined, aplicar: (url: string) => void) => {
     if (!arquivo) return;
@@ -119,44 +73,59 @@ export default function Editor() {
   };
 
   const montarDaLista = (texto: string) => {
-    const { produtos: lidos, ignoradas } = lerListaEscrita(texto);
+    const lidos = lerLista(texto).filter((p) => p.nome && p.por);
+    const ignoradas = texto.split(/\r?\n/).filter((l) => l.trim()).length - lidos.length;
     if (!lidos.length) {
-      setAvisoLista("Não consegui ler nenhum produto. Confira se cada linha tem nome e preço, ex.: Arroz 5kg - de 24,90 por 19,90");
+      setAvisoLista("Não consegui ler nenhum produto. Confira se cada linha tem nome e preço, ex.: Arroz Tio João 5 kg - de 24,90 por 19,90");
       return;
     }
     setProdutos(lidos);
+    setPagina(0);
     setAvisoLista(
-      `${lidos.length} produto(s) montado(s) na prévia.` +
-        (ignoradas ? ` ${ignoradas} linha(s) sem preço foram ignoradas.` : "") +
-        " Confira nomes e preços abaixo antes de pedir a impressão.",
+      `${lidos.length} produto(s) na prévia.` +
+        (ignoradas > 0 ? ` ${ignoradas} linha(s) sem preço foram ignoradas.` : "") +
+        " Confira nome, marca, peso e preço abaixo.",
     );
+  };
+
+  const escolherData = (v: string) => {
+    setValidadeData(v);
+    if (v) setValidade(`Válido até ${new Date(v + "T00:00").toLocaleDateString("pt-BR")} ou enquanto durar o estoque`);
   };
 
   const mudar = (i: number, campo: keyof Produto, valor: string) =>
     setProdutos((ps) => ps.map((p, j) => (j === i ? { ...p, [campo]: valor } : p)));
 
+  const validos = produtos.filter((p) => p.nome.trim());
+  const folhas = tipo === "cartaz" ? Math.max(validos.length, 1) : 1;
+
   const pedido = useMemo(() => {
-    const linhas = produtos
-      .filter((p) => p.nome.trim())
-      .map((p) => `- ${p.nome}${p.de ? ` · de R$ ${p.de}` : ""} · por R$ ${p.por || "?"} /${p.unidade}`);
+    const qtdTexto = tipo === "cartaz" ? `${qtd} de cada cartaz` : `${qtd} unidades`;
     return [
       "Olá, G-Code! Montei meu encarte grátis no site e quero imprimir.",
+      `Tipo: ${ROTULO_TIPO[tipo]}`,
       `Loja: ${loja}`,
       `Tema: ${tema.nome} · Título: ${titulo}`,
-      `Validade: ${validadeData ? `até ${new Date(validadeData + "T00:00").toLocaleDateString("pt-BR")}` : validade}`,
-      `Rodapé: ${rodape}`,
+      `Validade: ${validade}`,
+      tipo === "encarte" ? `Rodapé: ${rodape}` : null,
       "",
-      "Produtos:",
-      ...linhas,
+      "Produtos (as fotos ficam por conta da G-Code):",
+      ...validos.map(linhaProduto),
       "",
-      `Impressão: ${qtd} unidades · ${tamanho} · ${lados} · papel ${papel}`,
-      cliente ? `Nome: ${cliente}` : "",
-      zapCliente ? `Meu WhatsApp: ${zapCliente}` : "",
+      `Impressão: ${qtdTexto} · ${tamanho} · ${lados} · papel ${papel}`,
+      cliente ? `Nome: ${cliente}` : null,
+      zapCliente ? `Meu WhatsApp: ${zapCliente}` : null,
+      logo ? "Tenho logo: vou mandar o arquivo aqui na conversa." : null,
       "Pode me passar o total e o prazo?",
     ]
-      .filter(Boolean)
+      .filter((l) => l !== null)
       .join("\n");
-  }, [produtos, loja, tema, titulo, validade, validadeData, rodape, qtd, tamanho, lados, papel, cliente, zapCliente]);
+  }, [validos, tipo, loja, tema, titulo, validade, rodape, qtd, tamanho, lados, papel, cliente, zapCliente, logo]);
+
+  const dados = { tipo, tema, loja, titulo, validade, rodape, produtos, tamanho };
+  const m = medidas(tamanho);
+  const pag = Math.min(pagina, folhas - 1);
+  const dadosPagina = tipo === "cartaz" ? { ...dados, produtos: validos.length ? [validos[pag]] : [VAZIO] } : dados;
 
   return (
     <div className="enc-grid">
@@ -166,7 +135,26 @@ export default function Editor() {
         @media(max-width:860px){.enc-previa{order:-1;position:static}}
       `}</style>
       <div>
-        <label style={rot}>1 · Tema</label>
+        <label style={rot}>1 · O que você quer</label>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          {(["encarte", "cartaz"] as TipoEncarte[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => escolherTipo(t)}
+              style={{
+                padding: "10px", borderRadius: 12, cursor: "pointer", textAlign: "left", background: "#fff",
+                border: tipo === t ? "3px solid #111" : "1px solid #cbd5e1",
+              }}
+            >
+              <b>{t === "encarte" ? "Encarte / jornal" : "Cartaz de oferta"}</b>
+              <div style={{ fontSize: 12, color: "#475569" }}>
+                {t === "encarte" ? "Vários produtos na mesma folha" : "1 produto por folha, para gôndola e vitrine"}
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <label style={rot}>2 · Tema</label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {TEMAS.map((t) => (
             <button
@@ -183,89 +171,75 @@ export default function Editor() {
           ))}
         </div>
 
-        <label style={rot}>2 · Sua loja</label>
+        <label style={rot}>3 · Sua loja</label>
         <input style={inp} value={loja} onChange={(e) => setLoja(e.target.value)} placeholder="Nome da loja" />
-        <input style={{ ...inp, marginTop: 8 }} value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Título do encarte" />
+        <input style={{ ...inp, marginTop: 8 }} value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder={tipo === "cartaz" ? "Faixa do cartaz (ex.: OFERTA)" : "Título do encarte"} />
         <input style={{ ...inp, marginTop: 8 }} value={validade} onChange={(e) => setValidade(e.target.value)} placeholder="Validade das ofertas" />
-        <input style={{ ...inp, marginTop: 8 }} value={rodape} onChange={(e) => setRodape(e.target.value)} placeholder="Endereço e WhatsApp da loja" />
         <label style={{ ...rot, fontWeight: 400 }}>
-          Logo da loja (opcional){" "}
+          ou escolha a data final{" "}
+          <input type="date" value={validadeData} onChange={(e) => escolherData(e.target.value)} style={{ padding: "7px 9px", borderRadius: 10, border: "1px solid #cbd5e1" }} />
+        </label>
+        {tipo === "encarte" && (
+          <input style={{ ...inp, marginTop: 8 }} value={rodape} onChange={(e) => setRodape(e.target.value)} placeholder="Endereço e WhatsApp da loja" />
+        )}
+        <label style={{ ...rot, fontWeight: 400 }}>
+          Logo da loja (opcional, só para a prévia){" "}
           <input type="file" accept="image/*" onChange={(e) => fotoDe(e.target.files?.[0], setLogo)} />
         </label>
 
-        <label style={rot}>Formato da arte</label>
-        <div style={{ display: "flex", gap: 8 }}>
-          {([["jornal", "Jornal · vários produtos"], ["cartaz", "Cartaz · 1 produto em destaque"]] as const).map(([v, nome]) => (
-            <button
-              key={v}
-              onClick={() => setLayout(v)}
-              style={{
-                padding: "9px 14px", borderRadius: 999, cursor: "pointer", fontWeight: 700,
-                border: layout === v ? "3px solid #111" : "1px solid #cbd5e1", background: "#fff",
-              }}
-            >
-              {nome}
-            </button>
-          ))}
-        </div>
-        <label style={{ ...rot, fontWeight: 400 }}>
-          Validade até (data, opcional){" "}
-          <input type="date" value={validadeData} onChange={(e) => setValidadeData(e.target.value)} style={{ padding: "7px 9px", borderRadius: 10, border: "1px solid #cbd5e1" }} />
-        </label>
-
-        <label style={rot}>3 · Cole a lista escrita dos produtos</label>
-        <p style={{ fontSize: 13, color: "#475569", margin: "0 0 6px" }}>
-          Um produto por linha, do jeito que você escreveria no WhatsApp. Ex.:
-          <br />Arroz tipo 1 5kg - de 24,90 por 19,90
-          <br />Feijão carioca 1kg R$ 6,99
-          <br />Também aceita lista copiada de planilha.
+        <label style={rot}>4 · Produtos e preços (até 12)</label>
+        <p style={{ fontSize: 13, color: "#475569", margin: "0 0 8px" }}>
+          Escreva só o produto, a marca, o peso e o preço. <b>As fotos a G-Code coloca</b>, em alta qualidade, pela marca e
+          pelo peso que você informar.
         </p>
-        <textarea
-          style={{ ...inp, minHeight: 110, resize: "vertical" }}
-          value={listaEscrita}
-          onChange={(e) => setListaEscrita(e.target.value)}
-          placeholder={"Cole aqui a lista de produtos e preços..."}
-        />
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
+        <details open style={{ marginBottom: 10 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 14 }}>Colar a lista de uma vez (do WhatsApp ou planilha)</summary>
+          <textarea
+            style={{ ...inp, minHeight: 110, marginTop: 8, fontFamily: "inherit" }}
+            value={lista}
+            onChange={(e) => setLista(e.target.value)}
+            placeholder={"Uma linha por produto. Exemplos:\nArroz tipo 1; Tio João; 5 kg; 24,90; 19,90\nFeijão carioca Camil 1 kg 6,99"}
+          />
           <button
-            onClick={() => montarDaLista(listaEscrita)}
-            style={{ padding: "10px 16px", borderRadius: 10, border: 0, background: "#111827", color: "#fff", cursor: "pointer", fontWeight: 800 }}
+            onClick={() => montarDaLista(lista)}
+            style={{ marginTop: 6, padding: "8px 14px", borderRadius: 10, border: "1px solid #94a3b8", background: "#fff", cursor: "pointer", fontWeight: 700 }}
           >
-            Montar a partir do texto
+            Preencher os produtos
           </button>
-          <label style={{ fontSize: 13 }}>
-            ou envie arquivo .txt/.csv{" "}
+          <label style={{ fontSize: 13, marginLeft: 8 }}>
+            ou arquivo .txt/.csv{" "}
             <input
               type="file"
               accept=".txt,.csv,text/plain,text/csv"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (!f) return;
-                f.text().then((t) => { setListaEscrita(t); montarDaLista(t); });
+                if (f) f.text().then((t) => { setLista(t); montarDaLista(t); });
               }}
             />
           </label>
-        </div>
-        {avisoLista && <p style={{ fontSize: 13, color: "#166534", fontWeight: 700 }}>{avisoLista}</p>}
-
-        <label style={rot}>Confira e ajuste os produtos (até 12)</label>
+        </details>
+        {avisoLista && <p style={{ fontSize: 13, color: "#166534", fontWeight: 700, margin: "0 0 8px" }}>{avisoLista}</p>}
         {produtos.map((p, i) => (
-          <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 74px 74px 52px 30px", gap: 6, marginBottom: 6 }}>
-            <input style={inp} value={p.nome} onChange={(e) => mudar(i, "nome", e.target.value)} placeholder={`Produto ${i + 1}`} />
-            <input style={inp} value={p.de} onChange={(e) => mudar(i, "de", e.target.value)} placeholder="de R$" inputMode="decimal" />
-            <input style={inp} value={p.por} onChange={(e) => mudar(i, "por", e.target.value)} placeholder="por R$" inputMode="decimal" />
-            <input style={inp} value={p.unidade} onChange={(e) => mudar(i, "unidade", e.target.value)} placeholder="un" />
-            <button
-              aria-label="Remover produto"
-              onClick={() => setProdutos((ps) => ps.filter((_, j) => j !== i))}
-              style={{ border: "1px solid #cbd5e1", borderRadius: 10, background: "#fff", cursor: "pointer" }}
-            >
-              ×
-            </button>
-            <label style={{ gridColumn: "1 / -1", fontSize: 12, color: "#475569" }}>
-              Foto do produto {i + 1} (opcional){" "}
-              <input type="file" accept="image/*" onChange={(e) => fotoDe(e.target.files?.[0], (u) => mudar(i, "foto", u))} />
-            </label>
+          <div key={i} style={{ border: "1px solid #e2e8f0", borderRadius: 12, padding: 8, marginBottom: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 30px", gap: 6 }}>
+              <input style={inp} value={p.nome} onChange={(e) => mudar(i, "nome", e.target.value)} placeholder={`Produto ${i + 1} (ex.: Arroz tipo 1)`} aria-label={`Produto ${i + 1}`} />
+              <button
+                aria-label="Remover produto"
+                onClick={() => setProdutos((ps) => ps.filter((_, j) => j !== i))}
+                style={{ border: "1px solid #cbd5e1", borderRadius: 10, background: "#fff", cursor: "pointer" }}
+              >
+                ×
+              </button>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 6 }}>
+              <input style={inp} value={p.marca} onChange={(e) => mudar(i, "marca", e.target.value)} placeholder="Marca" aria-label="Marca" />
+              <input style={inp} value={p.peso} onChange={(e) => mudar(i, "peso", e.target.value)} placeholder="Peso/volume (ex.: 5 kg)" aria-label="Peso ou volume" />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 70px", gap: 6, marginTop: 6 }}>
+              <input style={inp} value={p.de} onChange={(e) => mudar(i, "de", e.target.value)} placeholder="de R$ (opcional)" inputMode="decimal" aria-label="Preço antigo" />
+              <input style={inp} value={p.por} onChange={(e) => mudar(i, "por", e.target.value)} placeholder="por R$" inputMode="decimal" aria-label="Preço da oferta" />
+              <input style={inp} value={p.unidade} onChange={(e) => mudar(i, "unidade", e.target.value)} placeholder="un" aria-label="Unidade" />
+            </div>
           </div>
         ))}
         {produtos.length < 12 && (
@@ -277,18 +251,18 @@ export default function Editor() {
           </button>
         )}
 
-        <label style={rot}>4 · Impressão na G-Code</label>
+        <label style={rot}>5 · Impressão na G-Code</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           <select style={inp} value={qtd} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade">
-            {["50", "100", "250", "500", "1000", "outra quantidade"].map((q) => (
-              <option key={q} value={q}>{q === "outra quantidade" ? q : `${q} unidades`}</option>
+            {(tipo === "cartaz" ? ["1", "2", "5", "10", "outra quantidade"] : ["50", "100", "250", "500", "1000", "outra quantidade"]).map((q) => (
+              <option key={q} value={q}>{q === "outra quantidade" ? q : tipo === "cartaz" ? `${q} de cada` : `${q} unidades`}</option>
             ))}
           </select>
           <select style={inp} value={tamanho} onChange={(e) => setTamanho(e.target.value)} aria-label="Tamanho">
             <option>A4</option>
             <option>A5</option>
-            <option value="A3 montado com 2 folhas A4 lado a lado">A3 em 2 folhas A4 (lado a lado)</option>
-            <option value="A3 dobrado, 4 páginas A4">A3 dobrado (4 páginas A4)</option>
+            {tipo === "encarte" && <option value="A3 montado com 2 folhas A4 lado a lado">A3 em 2 folhas A4 (lado a lado)</option>}
+            {tipo === "encarte" && <option value="A3 dobrado, 4 páginas A4">A3 dobrado (4 páginas A4)</option>}
           </select>
           <select style={inp} value={lados} onChange={(e) => setLados(e.target.value)} aria-label="Lados">
             <option value="frente">Só frente</option>
@@ -298,6 +272,7 @@ export default function Editor() {
             <option>couchê 90g</option>
             <option>couchê 115g</option>
             <option>sulfite 75g</option>
+            {tipo === "cartaz" && <option>couchê 170g (mais firme)</option>}
           </select>
         </div>
         <input style={{ ...inp, marginTop: 8 }} value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Seu nome" />
@@ -312,74 +287,33 @@ export default function Editor() {
           Pedir impressão no WhatsApp
         </a>
         <p style={{ fontSize: 13, color: "#475569" }}>
-          A montagem é grátis. Respondemos com o total da impressão e o prazo antes de você pagar. Se tiver logo e
-          fotos, mande os arquivos na conversa. No formato A3, imprimimos em 2 folhas A4: lado a lado para
-          cartaz/parede, ou dobrado como jornal de 4 páginas.
+          A montagem é grátis. Respondemos com o total da impressão e o prazo antes de você pagar. As fotos dos produtos a
+          G-Code coloca; se tiver a logo em boa qualidade, mande na conversa. No formato A3, imprimimos em 2 folhas A4:
+          lado a lado para cartaz/parede, ou dobrado como jornal de 4 páginas.
         </p>
       </div>
 
       <div className="enc-previa">
-        <label style={rot}>Prévia do encarte · tema {tema.nome}</label>
-        <div
-          style={{
-            background: tema.fundo, border: "1px solid #cbd5e1", borderRadius: 14, overflow: "hidden",
-            aspectRatio: tamanho.startsWith("A3 montado") ? "420 / 297" : "210 / 297", display: "flex", flexDirection: "column", boxShadow: "0 10px 30px rgba(0,0,0,.12)",
-          }}
-        >
-          <div style={{ background: tema.faixa, color: tema.texto, padding: "4% 5%", textAlign: "center" }}>
-            {logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt="Logo da loja" style={{ maxHeight: 54, maxWidth: "60%", objectFit: "contain", background: "#fff", borderRadius: 8, padding: 4 }} />
-            ) : (
-              <div style={{ fontWeight: 900, fontSize: "clamp(18px,3.4vw,30px)", lineHeight: 1.1 }}>{loja || "Sua loja"}</div>
-            )}
-            <div style={{ fontWeight: 900, fontSize: "clamp(22px,4.4vw,40px)", lineHeight: 1.05, textTransform: "uppercase" }}>
-              {titulo || "Ofertas"}
-            </div>
-            <div style={{ fontSize: "clamp(10px,1.6vw,14px)", marginTop: 4 }}>{validadeData ? `Válido até ${new Date(validadeData + "T00:00").toLocaleDateString("pt-BR")} ou enquanto durar o estoque` : validade}</div>
-          </div>
-          {layout === "cartaz" && produtos[0] ? (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6%", textAlign: "center" }}>
-              <div style={{ fontWeight: 900, textTransform: "uppercase", color: tema.preco, fontSize: "clamp(26px,6vw,54px)", lineHeight: 1 }}>OFERTA</div>
-              {produtos[0].foto ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={produtos[0].foto} alt="" style={{ maxWidth: "70%", maxHeight: 220, objectFit: "contain", margin: "4% 0" }} />
-              ) : (
-                <div style={{ fontSize: 90, margin: "4% 0" }}>🛒</div>
-              )}
-              <div style={{ fontWeight: 900, fontSize: "clamp(20px,4.6vw,42px)", lineHeight: 1.1, textTransform: "uppercase" }}>{produtos[0].nome}</div>
-              {produtos[0].de && <div style={{ fontSize: "clamp(14px,2.6vw,22px)", color: "#64748b", marginTop: 8 }}>de <s>R$ {produtos[0].de}</s></div>}
-              <div style={{ color: tema.preco, fontWeight: 900, fontSize: "clamp(44px,10vw,96px)", lineHeight: 1.05 }}>
-                R$ {produtos[0].por || "0,00"}
-                <span style={{ fontSize: "0.35em", color: "#334155" }}> /{produtos[0].unidade || "un"}</span>
-              </div>
-            </div>
-          ) : (
-          <div style={{ display: "grid", gridTemplateColumns: tamanho.startsWith("A3 montado") ? "repeat(4,1fr)" : "repeat(3,1fr)", gap: "2.5%", padding: "4%", flex: 1, alignContent: "start" }}>
-            {produtos.filter((p) => p.nome.trim()).map((p, i) => (
-              <div key={i} style={{ background: "#fff", borderRadius: 10, padding: "8%", textAlign: "center", border: "1px solid #e2e8f0" }}>
-                {p.foto ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.foto} alt="" style={{ width: "100%", height: 64, objectFit: "contain" }} />
-                ) : (
-                  <div style={{ height: 64, display: "grid", placeItems: "center", fontSize: 30 }}>🛒</div>
-                )}
-                <div style={{ fontWeight: 700, fontSize: "clamp(10px,1.7vw,15px)", lineHeight: 1.15, minHeight: "2.3em" }}>{p.nome}</div>
-                {p.de && <div style={{ fontSize: 12, color: "#64748b" }}>de <s>R$ {p.de}</s></div>}
-                <div style={{ color: tema.preco, fontWeight: 900, fontSize: "clamp(16px,3vw,28px)", lineHeight: 1.05 }}>
-                  R$ {p.por || "0,00"}
-                  <span style={{ fontSize: "0.45em", color: "#334155" }}> /{p.unidade || "un"}</span>
-                </div>
-              </div>
+        <label style={rot}>Prévia · tema {tema.nome}{tipo === "cartaz" && folhas > 1 ? ` · cartaz ${pag + 1} de ${folhas}` : ""}</label>
+        {tipo === "cartaz" && folhas > 1 && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+            {validos.map((p, i) => (
+              <button
+                key={i}
+                onClick={() => setPagina(i)}
+                style={{ padding: "4px 10px", borderRadius: 999, border: i === pag ? "2px solid #111" : "1px solid #cbd5e1", background: "#fff", cursor: "pointer", fontSize: 12 }}
+              >
+                {p.nome.slice(0, 14) || `Cartaz ${i + 1}`}
+              </button>
             ))}
           </div>
-          )}
-          <div style={{ background: tema.faixa, color: tema.texto, padding: "2.5% 5%", textAlign: "center", fontWeight: 700, fontSize: "clamp(10px,1.8vw,15px)" }}>
-            {rodape}
-          </div>
-        </div>
+        )}
+        <Escala w={m.w} h={m.h}>
+          <Folhas dados={dadosPagina} logo={logo} modo="cliente" />
+        </Escala>
         <p style={{ fontSize: 12, color: "#64748b", marginTop: 8 }}>
-          Prévia ilustrativa. Na impressão, a G-Code confere fotos, preços e validade com você antes de produzir.
+          Prévia ilustrativa. As fotos entram na versão final: a G-Code monta com imagens em alta qualidade e manda a prova
+          para você aprovar antes de imprimir.
         </p>
       </div>
     </div>
