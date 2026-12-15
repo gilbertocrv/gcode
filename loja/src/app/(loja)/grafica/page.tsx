@@ -63,24 +63,24 @@ export default function Grafica() {
     <>
       <section className="band hero-b emp-hero">
         <div className="wrap">
-          <p className="sobre-t">Gráfica rápida em Barra de Caravelas-BA · envio para todo o Brasil</p>
-          <h1>Sua arte montada de graça. Você paga só a impressão.</h1>
+          <p className="sobre-t">Gráfica rápida e inteligente em Barra de Caravelas-BA · envio nacional</p>
+          <h1>Sua arte profissional montada de graça. Você paga só a impressão.</h1>
           <p>
             Mande os textos escritos ou um áudio. A gente monta seu encarte, cardápio, adesivo ou placa,
             envia a prévia para aprovação e produz com entrega rápida. Sem pagar arte separada.
           </p>
           <div className="hero-cta">
-            <Link className="cta" href="/encartes">
-              Fazer minha arte grátis agora
-            </Link>
-            <a className="cta2" href="#servicos">
-              Ver tabela de serviços
-            </a>
-          </div>
-          <div className="chips0">
-            <span>Montagem em tema pronto: grátis</span>
-            <span>Prévia aprovada antes de produzir</span>
-            <span>Pix ou cartão</span>
+              <Link className="cta" href="/encartes">🛒 Criar encarte de ofertas</Link>
+              <Link className="cta" href="/cardapio">🍔 Criar cardápio</Link>
+              <Link className="cta" href="/cartaz">📢 Criar cartaz / placa</Link>
+              <a className="cta2" href={zap("Olá, G-Code! Quero um serviço de gráfica com arte grátis: ")} target="_blank" rel="noopener">
+                Outro serviço? Chamar no WhatsApp
+              </a>
+            </div>
+            <div className="chips0">
+            <span>Montagem R$ 0,00 em tema pronto</span>
+            <span>Foto automática na prévia, alta qualidade na produção</span>
+            <span>Risco zero: valor fechado antes de pagar</span>
             <span>Retirada na loja ou envio</span>
           </div>
         </div>
@@ -119,8 +119,8 @@ export default function Grafica() {
 
           <section>
             <div className="sec">
-              <h2>Veja como fica e monte o seu</h2>
-              <p>Modelos prontos com foto automática — clique e use grátis</p>
+              <h2>Simule na hora: ferramentas grátis de montagem</h2>
+              <p>Veja como seu material vai ficar em menos de 2 minutos, sem compromisso</p>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 16 }}>
               {[
@@ -138,6 +138,26 @@ export default function Grafica() {
                   </div>
                 </article>
               ))}
+            </div>
+          </section>
+
+
+          <section>
+            <div className="sec">
+              <h2>Planos recorrentes para o comércio</h2>
+              <p>Divulga toda semana? A gente cuida da arte e da produção</p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 16 }}>
+              <article style={{ border: "1px solid #e2e8f0", borderRadius: 16, padding: 20, background: "#fff" }}>
+                <h3 style={{ marginTop: 0 }}>📦 Clube da Oferta Semanal</h3>
+                <p style={{ color: "#475569" }}>Para mercados, açougues e farmácias: toda semana arte pronta para Status e Instagram, cartazes de parede e encartes impressos entregues na loja.</p>
+                <a className="btn wa" href={zap("Olá, G-Code! Quero consultar o Clube da Oferta Semanal para meu comércio.")} target="_blank" rel="noopener" style={{ justifyContent: "center" }}>Consultar pacote semanal</a>
+              </article>
+              <article style={{ border: "1px solid #e2e8f0", borderRadius: 16, padding: 20, background: "#fff" }}>
+                <h3 style={{ marginTop: 0 }}>🍽️ Cardápio Sempre Novo</h3>
+                <p style={{ color: "#475569" }}>Para restaurantes, lanchonetes e pousadas: cardápios plastificados, plaquinhas QR de mesa e reimpressão programada quando mudar preço ou prato.</p>
+                <a className="btn wa" href={zap("Olá, G-Code! Quero conhecer o combo Cardápio Sempre Novo.")} target="_blank" rel="noopener" style={{ justifyContent: "center" }}>Conhecer o combo</a>
+              </article>
             </div>
           </section>
 
