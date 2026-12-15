@@ -44,11 +44,11 @@ const TEMAS: Tema[] = [
   {
     id: "caipifruta", nome: "Barraca de caipifruta", fundo: "#f0fdf4", faixa: "#15803d", destaque: "#fde047", foto: fotoDoProduto("caipirinha") ?? "", exemplo: "Barraca Exemplo",
     secoes: [
-      { titulo: "Caipfrutas", itens: [
-        { nome: "Caipfruta de morango", desc: "vodka, morango e leite condensado", preco: "18,00" },
+      { titulo: "Caipifrutas", itens: [
+        { nome: "Caipifruta de morango", desc: "vodka, morango e leite condensado", preco: "18,00" },
         { nome: "Caipirinha de limão", desc: "cachaça, limão e açúcar", preco: "15,00" },
-        { nome: "Caipfruta de maracujá", desc: "vodka e maracujá", preco: "18,00" },
-        { nome: "Caipfruta de abacaxi", desc: "vodka e abacaxi", preco: "16,00" },
+        { nome: "Caipifruta de maracujá", desc: "vodka e maracujá", preco: "18,00" },
+        { nome: "Caipifruta de abacaxi", desc: "vodka e abacaxi", preco: "16,00" },
       ]},
       { titulo: "Petiscos e bebidas", itens: [
         { nome: "Espetinho", desc: "carne ou frango", preco: "12,00" },
@@ -108,6 +108,13 @@ export default function Editor() {
   const [escrito, setEscrito] = useState("");
   const [qtd, setQtd] = useState("10");
   const [acabamento, setAcabamento] = useState("A4 plastificado");
+  const [zapLoja, setZapLoja] = useState("");
+  const [linkDigital, setLinkDigital] = useState("");
+  const publicarDigital = () => {
+    const dados = { n: nome, z: zapLoja, s: secoes };
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(dados)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    setLinkDigital(`${window.location.origin}/cardapio/digital?d=${b64}`);
+  };
   const escuro = tema.id === "adega";
 
   const aplicarEscrito = (texto: string) => {
@@ -152,7 +159,22 @@ export default function Editor() {
           placeholder={"Lanches:\nX-Burger - pão, carne e queijo - 16,90\nX-Bacon - 21,90\nBebidas:\nRefrigerante lata - 6,00\nSuco natural - 10,00"} />
         <p style={{ fontSize: 12, color: "#475569" }}>Categoria numa linha, item e preço nas seguintes. A foto de cada item entra automática na prévia.</p>
 
-        <label style={rot}>4 · Produção</label>
+        <label style={rot}>4 · WhatsApp da loja (pro cardápio digital)</label>
+        <input style={inp} value={zapLoja} onChange={(e) => setZapLoja(e.target.value)} placeholder="(73) 99999-0000" inputMode="tel" />
+        <button onClick={publicarDigital} style={{ display: "block", width: "100%", marginTop: 10, background: "#0E3A4F", color: "#fff", fontWeight: 800, padding: 13, borderRadius: 12, border: 0, cursor: "pointer" }}>
+          📱 Gerar link do cardápio digital
+        </button>
+        {linkDigital && (
+          <div style={{ marginTop: 10, background: "#eff6ff", border: "1px solid #93c5fd", borderRadius: 12, padding: 12, textAlign: "center" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(linkDigital)}`} alt="QR do cardápio digital" style={{ width: 180, height: 180 }} />
+            <div style={{ fontSize: 12, wordBreak: "break-all", marginTop: 8 }}><a href={linkDigital} target="_blank" rel="noopener">{linkDigital}</a></div>
+            <button onClick={() => navigator.clipboard?.writeText(linkDigital)} style={{ marginTop: 8, padding: "8px 14px", borderRadius: 10, border: "1px solid #94a3b8", background: "#fff", cursor: "pointer", fontWeight: 700 }}>Copiar link</button>
+            <div style={{ fontSize: 12, color: "#475569", marginTop: 6 }}>Imprima o QR na plaquinha de mesa. Mudou preço? Gere um link novo.</div>
+          </div>
+        )}
+
+        <label style={rot}>5 · Produção impressa</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           <input style={inp} value={qtd} onChange={(e) => setQtd(e.target.value)} placeholder="Quantidade" inputMode="numeric" />
           <select style={inp} value={acabamento} onChange={(e) => setAcabamento(e.target.value)}>
