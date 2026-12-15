@@ -260,7 +260,7 @@ function PaginaCartaz({ d, p, foto, logo, modo }: { d: Dados; p: Produto; foto?:
   const faixa = h * 0.16;
   return (
     <div style={{ width: `${w}mm`, height: `${h}mm`, background: d.tema.destaque === "#ffffff" ? d.tema.fundo : d.tema.destaque, display: "flex", flexDirection: "column", overflow: "hidden", fontFamily: "Arial, Helvetica, sans-serif" }}>
-      <div style={{ background: d.tema.faixa, color: d.tema.texto, height: `${faixa}mm`, display: "grid", placeItems: "center", fontWeight: 900, fontSize: `${faixa * 0.62}mm`, letterSpacing: "0.02em", lineHeight: 1 }}>
+      <div style={{ background: d.tema.faixa, color: d.tema.texto, minHeight: `${faixa}mm`, display: "grid", placeItems: "center", fontWeight: 900, fontSize: `${ajusta(d.titulo || "Oferta", w * 0.92, faixa * 0.62, 2)}mm`, letterSpacing: "0.02em", lineHeight: 1.02, textAlign: "center", padding: "2mm 4mm", boxSizing: "border-box" }}>
         {(d.titulo || "Oferta").toUpperCase()}
       </div>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", padding: `${h * 0.03}mm ${w * 0.07}mm` }}>
@@ -273,7 +273,7 @@ function PaginaCartaz({ d, p, foto, logo, modo }: { d: Dados; p: Produto; foto?:
         </div>
         <div style={{ textAlign: "center" }}>
           {p.de && <div style={{ fontSize: `${h * 0.03}mm`, color: "#334155", fontWeight: 700 }}>de <s>R$ {p.de}</s> por</div>}
-          <Preco valor={p.por} cor={d.tema.preco} tam={h * 0.17} unidade={p.unidade} />
+          <Preco valor={p.por} cor={d.tema.preco === (d.tema.destaque === "#ffffff" ? d.tema.fundo : d.tema.destaque) ? "#b91c1c" : d.tema.preco} tam={h * 0.17} unidade={p.unidade} />
         </div>
         <div style={{ width: "100%", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "4mm" }}>
           {logo ? (

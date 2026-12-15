@@ -225,7 +225,7 @@ const BANCO: [string, string[]][] = [
   ["pastel", ["pastel", "acaraje", "acarajé", "abara", "abará"]],
   ["coxinha", ["coxinha", "risole", "bolinho"]], ["batata-frita", ["batata frita", "fritas"]],
   ["espetinho", ["espetinho", "espeto", "churrasco"]], ["tapioca", ["tapioca", "beiju", "crepe"]],
-  ["feijoada", ["feijoada", "feijao", "feijão", "dobradinha", "sarapatel"]],
+  ["feijoada", ["feijoada", "dobradinha", "sarapatel"]], ["feijao", ["feijao", "feijão"]],
   ["peixe", ["moqueca", "peixada"]], ["salada", ["salada"]], ["sopa", ["sopa", "caldo", "cuscuz"]],
   ["bolo", ["bolo", "torta doce", "pudim"]], ["acai", ["acai", "açaí"]], ["sorvete", ["sorvete", "picole", "picolé"]],
   ["caipirinha", ["caipirinha", "caipifruta", "caipifruta", "caipirosca"]],
@@ -233,6 +233,7 @@ const BANCO: [string, string[]][] = [
   ["gin", ["gin"]], ["energetico", ["energetico", "energético", "red bull"]],
   ["milkshake", ["milkshake", "milk shake"]], ["vitamina-fruta", ["vitamina de", "smoothie"]],
   ["suco", ["suco", "laranja", "limao", "limão", "maracuja", "maracujá"]], ["agua", ["agua mineral", "água mineral", "agua de coco", "água de coco"]],
+  ["presunto", ["presunto", "apresuntado"]], ["fralda", ["fralda"]], ["protetor-solar", ["protetor solar", "bronzeador"]],
   ["remedio", ["dipirona", "paracetamol", "remedio", "remédio", "comprimido"]],
 ];
 
@@ -284,7 +285,15 @@ const URLS: Record<string, string> = {
   "energetico": "https://images.pexels.com/photos/3684971/pexels-photo-3684971.jpeg?auto=compress&cs=tinysrgb&w=700",
   "agua": "https://images.pexels.com/photos/9258335/pexels-photo-9258335.jpeg?auto=compress&cs=tinysrgb&w=700",
   "milkshake": "https://images.pexels.com/photos/35680954/pexels-photo-35680954/free-photo-of-kermainen-ruusumaito-lasipurkissa-maalaismaisella-poydalla.jpeg?auto=compress&cs=tinysrgb&w=700",
-  "vitamina-fruta": "https://images.pexels.com/photos/775030/pexels-photo-775030.jpeg?auto=compress&cs=tinysrgb&w=700"
+  "vitamina-fruta": "https://images.pexels.com/photos/775030/pexels-photo-775030.jpeg?auto=compress&cs=tinysrgb&w=700",
+  "linguica": "https://storage.googleapis.com/grazecart-images-prod/images/d98ba4c4-5227-4231-ba5d-cd707e8e516e.jpg",
+  "cerveja": "https://onlyhdwallpapers.com/brown-beer-bottle-cool-thumbnail.jpg?v=1786737367",
+  "shampoo": "https://www.osaka-babel.com/wp/wp-content/uploads/2026/02/1eb359e46a7065cedcb5f3ea3eef3502.jpg",
+  "farinha": "https://breadopedia.com/wp-content/uploads/2022/04/bowl-of-wheat-flour-2.jpg",
+  "presunto": "https://static.vecteezy.com/ti/fotos-gratis/p2/11040692-fatias-de-presunto-cozido-gratis-foto.jpg",
+  "fralda": "https://imgs.casasbahia.com.br/1572378516/1xg.jpg",
+  "protetor-solar": "https://saudeemdia.com.br/wp-content/uploads/2024/06/Protetor-solar-1024x576.jpg",
+  "feijao": "https://noticias.broto.com.br/wp-content/uploads/2026/02/brs-elo-fc424-feijao-carioca-graos.jpg"
 };
 
 export function fotoDoProduto(nome: string): string | undefined {
