@@ -29,7 +29,7 @@ const SERVICOS = [
   },
   {
     nome: "Cartaz avulso / placa de serviços",
-    preco: "Arte grátis · A3 plastificado R$ 19,90",
+    preco: "Arte grátis · A4 plastificado R$ 14,90 · A3 em 2 folhas R$ 19,90",
     desc: "A placa colorida do negócio: nome gigante, serviços em destaque, WhatsApp bem grande e slogan. Monte grátis no site.",
     href: "/cartaz",
     cta: "Montar meu cartaz grátis",
