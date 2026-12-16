@@ -126,6 +126,13 @@ export default async function Empresas() {
               Precisa de outra quantidade? O preço por unidade cai conforme o volume — mande a quantidade no WhatsApp
               que respondemos com o total e o prazo, sem compromisso.
             </p>
+            <p className="emp-nota">
+              Quer ver como fica?{" "}
+              <Link href="/chaveiro">
+                <b>Monte grátis a arte do seu chaveiro abridor</b>
+              </Link>{" "}
+              — nome, WhatsApp e Instagram gravados, com prévia na hora.
+            </p>
           </section>
 
           <section>

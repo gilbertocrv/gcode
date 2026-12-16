@@ -36,6 +36,14 @@ const SERVICOS = [
     interno: true,
   },
   {
+    nome: "Chaveiro abridor personalizado",
+    preco: "Arte grátis · R$ 2,40 cada no kit 50 (R$ 119,90 o kit)",
+    desc: "Nome, WhatsApp e Instagram gravados a laser no alumínio colorido. Escolha a categoria, monte a prévia grátis e pague só a produção.",
+    href: "/chaveiro",
+    cta: "Montar meu chaveiro grátis",
+    interno: true,
+  },
+  {
     nome: "Adesivo e etiqueta",
     preco: "Arte grátis · cento a partir de R$ 24,90",
     desc: "Logo e texto viram adesivo para embalagem, pote, sacola e vitrine. Escolha tamanho, formato e quantidade.",
