@@ -13,6 +13,7 @@ export const MARCA = "[[KIT_CORTESIA]]";
 export type ItemCardapio = { nome: string; preco: string; descricao?: string };
 export type FotoKit = { path: string; tipo: "logo" | "produto" | "pet"; nome?: string };
 
+export type Promo = { codigo: string; criadoEm: string; expiraEm: string; usadoEm: string | null };
 export type Pet = { nome: string; especie?: string; raca?: string; idade?: string; vacina?: string; coleira?: string };
 export type Kit = {
   tipoNegocio: "lanchonete" | "petshop";
@@ -29,8 +30,20 @@ export type Kit = {
   previaTexto: string | null;
   previaUrl: string | null;
   enviadoEm: string | null;
+  promo: Promo | null;
   atualizadoEm: string;
 };
+
+const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function novoCodigoPromo(): Promo {
+  const bytes = randomBytes(6);
+  const sufixo = [...bytes].map((b) => ALFABETO[b % ALFABETO.length]).join("");
+  const agora = new Date();
+  return { codigo: `CORTESIA-${sufixo}`, criadoEm: agora.toISOString(),
+    expiraEm: new Date(agora.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString(), usadoEm: null };
+}
+export const normalizarCodigo = (c: string) => c.trim().toUpperCase().replace(/\s+/g, "");
+export const promoExpirada = (promo: Promo | null) => !!promo && !promo.usadoEm && Date.now() > Date.parse(promo.expiraEm);
 
 export const novoToken = () => randomBytes(24).toString("base64url");
 export const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
@@ -39,7 +52,7 @@ export function kitVazio(token: string): Kit {
   return {
     tokenHash: hashToken(token), tipoNegocio: "lanchonete", pets: [], status: "cadastrando", pix: null, pixConfirmado: false,
     cor: null, cardapio: [], querLogo: false, logoDescricao: null, fotos: [],
-    previaTexto: null, previaUrl: null, enviadoEm: null, atualizadoEm: new Date().toISOString(),
+    previaTexto: null, previaUrl: null, enviadoEm: null, promo: novoCodigoPromo(), atualizadoEm: new Date().toISOString(),
   };
 }
 
@@ -47,7 +60,7 @@ export function lerKit(observacoes: string | null | undefined): Kit | null {
   if (!observacoes) return null;
   const i = observacoes.indexOf(MARCA);
   if (i < 0) return null;
-  try { const k = JSON.parse(observacoes.slice(i + MARCA.length)) as Kit; k.tipoNegocio ??= "lanchonete"; k.pets ??= []; return k; } catch { return null; }
+  try { const k = JSON.parse(observacoes.slice(i + MARCA.length)) as Kit; k.tipoNegocio ??= "lanchonete"; k.pets ??= []; k.promo ??= null; return k; } catch { return null; }
 }
 
 export function gravarKit(observacoes: string | null | undefined, kit: Kit): string {

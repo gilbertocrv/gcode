@@ -38,7 +38,7 @@ export default function Formulario({ token, inicial }: {
   token: string;
   inicial: { nome: string; whatsapp: string; instagram: string; pix: string; cor: string;
     cardapio: Item[]; tipoNegocio: string; pets: Pet[]; querLogo: boolean; logoDescricao: string; status: string;
-    previaTexto: string | null; previaUrl: string | null; fotosSalvas: number };
+    previaTexto: string | null; previaUrl: string | null; fotosSalvas: number; promoUsado: boolean; temPromo: boolean };
 }) {
   const [nome, setNome] = useState(inicial.nome);
   const [whatsapp, setWhatsapp] = useState(inicial.whatsapp);
@@ -51,6 +51,8 @@ export default function Formulario({ token, inicial }: {
   const [tipoNegocio, setTipoNegocio] = useState(inicial.tipoNegocio === "petshop" ? "petshop" : "lanchonete");
   const [pets, setPets] = useState<Pet[]>(inicial.pets.length ? inicial.pets : [{ nome: "" }]);
   const [fotos, setFotos] = useState<FotoNova[]>([]);
+  const [codigo, setCodigo] = useState("");
+  const [promoUsado, setPromoUsado] = useState(inicial.promoUsado);
   const [msg, setMsg] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
@@ -58,6 +60,21 @@ export default function Formulario({ token, inicial }: {
     if (fotos.length >= 12) { setMsg("Máximo de 12 fotos por envio."); return; }
     const dataUrl = await comprimir(f);
     setFotos((v) => [...v, { tipo, nome: f.name, dataUrl }]);
+  }
+
+  async function resgatar() {
+    setOcupado(true); setMsg("");
+    try {
+      const r = await fetch(`/api/cliente/${token}`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ acao: "resgatar", codigo }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro ?? "Não consegui ativar. Tenta de novo.");
+      setPromoUsado(true);
+      setMsg("Código ativado! Agora preenche suas informações e envia para a G-Code.");
+    } catch (e) { setMsg(e instanceof Error ? e.message : "Erro ao ativar."); }
+    setOcupado(false);
   }
 
   async function enviar(acao: "salvar" | "enviar" | "aprovar") {
@@ -92,6 +109,26 @@ export default function Formulario({ token, inicial }: {
           <p className="text-sm mt-2">Quer mudar alguma coisa? Ajusta abaixo e aperta “Enviar para a G-Code” de novo.</p>
         </section>
       ) : null}
+
+      {inicial.temPromo && (
+        <section className="rounded-2xl border-2 border-dashed border-[var(--teal)] bg-white p-4 flex flex-col gap-3">
+          <h2 className="text-xl font-bold">Código promocional</h2>
+          {promoUsado ? (
+            <p className="font-semibold">✓ Código ativado. Seu kit cortesia está garantido.</p>
+          ) : (
+            <>
+              <p className="text-sm">Digita o código que você recebeu da G-Code para ativar seu kit cortesia.</p>
+              <div className="flex gap-2">
+                <input className={campo + " uppercase"} value={codigo} autoCapitalize="characters"
+                  onChange={(e) => setCodigo(e.target.value)} placeholder="CORTESIA-XXXXXX" />
+                <button type="button" disabled={ocupado || !codigo.trim()} onClick={resgatar}
+                  className="min-h-12 shrink-0 rounded-xl bg-[var(--teal)] px-5 font-bold text-white disabled:opacity-50">
+                  Ativar</button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
 
       <section className="rounded-2xl bg-white p-4 flex flex-col gap-3 shadow-sm">
         <h2 className="text-xl font-bold">Seu negócio</h2>
