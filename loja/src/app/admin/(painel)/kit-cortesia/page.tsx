@@ -1,7 +1,8 @@
 import { requireAdmin } from "@/lib/admin";
 import { lerKit, MARCA } from "@/lib/kit";
 import { Topo, Vazio, btn, btn2, campo, cartao, rotulo } from "@/components/admin/ui";
-import { atualizarKit, criarKit, regenerarLink } from "./actions";
+import { atualizarKit, criarKit, gerarCodigoPromo, regenerarLink } from "./actions";
+import CartaoPromo from "@/components/admin/CartaoPromo";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,19 @@ export default async function KitCortesia({ searchParams }: { searchParams: Prom
                 Cor {c.kit.cor ?? "—"} · {c.kit.tipoNegocio === "petshop" ? `Pet shop · ${c.kit.pets.length} pet(s)` : "Lanchonete"} · {c.kit.cardapio.length} itens · {c.kit.fotos.length} foto(s)
                 {c.kit.querLogo ? " · pediu para gerar logo" : ""}
               </p>
+              <div className="text-sm mt-2">
+                {c.kit.promo ? (
+                  <>Código <b className="select-all">{c.kit.promo.codigo}</b> ·{" "}
+                    {c.kit.promo.usadoEm
+                      ? `já usado em ${new Date(c.kit.promo.usadoEm).toLocaleDateString("pt-BR")}`
+                      : `aguardando uso · vence (interno) ${new Date(c.kit.promo.expiraEm).toLocaleDateString("pt-BR")}`}</>
+                ) : "Sem código promocional ainda."}
+                <form action={gerarCodigoPromo} className="inline ml-2">
+                  <input type="hidden" name="id" value={c.id} />
+                  <button className={btn2}>{c.kit.promo ? "Gerar novo código" : "Gerar código"}</button>
+                </form>
+              </div>
+              {c.kit.promo && !c.kit.promo.usadoEm && <CartaoPromo codigo={c.kit.promo.codigo} />}
               {c.kit.logoDescricao && <p className="text-sm mt-1"><b>Logo pedida:</b> {c.kit.logoDescricao}</p>}
               {c.kit.cardapio.length > 0 && (
                 <p className="text-sm mt-1">{c.kit.cardapio.map((i) => `${i.nome} ${i.preco}`).join(" · ")}</p>

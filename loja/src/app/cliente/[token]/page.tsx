@@ -23,6 +23,7 @@ export default async function PaginaCliente({ params }: { params: Promise<{ toke
         pix: k.pix ?? "", cor: k.cor ?? "", cardapio: k.cardapio, tipoNegocio: k.tipoNegocio, pets: k.pets, querLogo: k.querLogo,
         logoDescricao: k.logoDescricao ?? "", status: k.status,
         previaTexto: k.previaTexto, previaUrl: k.previaUrl, fotosSalvas: k.fotos.length,
+        promoUsado: !!k.promo?.usadoEm, temPromo: !!k.promo,
       }} />
     </main>
   );

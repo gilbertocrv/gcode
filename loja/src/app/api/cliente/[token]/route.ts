@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { clientePorToken, salvarKitCliente, type FotoKit } from "@/lib/kit";
+import { clientePorToken, normalizarCodigo, promoExpirada, salvarKitCliente, type FotoKit } from "@/lib/kit";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (!b) return NextResponse.json({ erro: "Dados inválidos." }, { status: 400 });
 
   const kit = { ...c.kit };
+  if (b.acao === "resgatar") {
+    const codigo = normalizarCodigo(typeof b.codigo === "string" ? b.codigo : "");
+    if (!kit.promo || codigo !== kit.promo.codigo)
+      return NextResponse.json({ erro: "Código não confere. Confere as letras e tenta de novo, ou chama a G-Code no WhatsApp (73) 98806-2663." }, { status: 400 });
+    if (kit.promo.usadoEm)
+      return NextResponse.json({ erro: "Esse código já foi usado. Chama a G-Code no WhatsApp (73) 98806-2663." }, { status: 400 });
+    if (promoExpirada(kit.promo))
+      return NextResponse.json({ erro: "Esse código não está mais ativo. Chama a G-Code no WhatsApp (73) 98806-2663 que a gente resolve." }, { status: 400 });
+    kit.promo = { ...kit.promo, usadoEm: new Date().toISOString() };
+    await salvarKitCliente(c.id, c.observacoes, kit);
+    return NextResponse.json({ ok: true });
+  }
+  if (b.acao === "enviar" && kit.promo && !kit.promo.usadoEm)
+    return NextResponse.json({ erro: "Ativa seu código promocional aqui na página antes de enviar." }, { status: 400 });
   if (b.acao === "aprovar") {
     if (!kit.previaTexto && !kit.previaUrl)
       return NextResponse.json({ erro: "Ainda não tem prévia para aprovar." }, { status: 400 });

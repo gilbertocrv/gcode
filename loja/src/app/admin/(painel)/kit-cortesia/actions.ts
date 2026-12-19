@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, txt, soDigitos } from "@/lib/admin";
-import { gravarKit, hashToken, kitVazio, lerKit, novoToken } from "@/lib/kit";
+import { gravarKit, hashToken, kitVazio, lerKit, novoCodigoPromo, novoToken } from "@/lib/kit";
 
 const SITE = "https://gcodecaravelas.com.br";
 
@@ -19,7 +19,7 @@ export async function criarKit(form: FormData) {
   }).select("id").single();
   if (error) throw new Error(error.code === "23505" ? "Já existe cliente com esse WhatsApp. Gera o link na lista abaixo." : error.message);
   revalidatePath("/admin/kit-cortesia");
-  redirect(`/admin/kit-cortesia?link=${encodeURIComponent(`${SITE}/cliente/${token}`)}&id=${data.id}`);
+  redirect(`/admin/kit-cortesia?link=${encodeURIComponent(`${SITE}/cliente/${token}`)}&id=${data.id}`); // código promocional já nasce com o cliente, na lista abaixo
 }
 
 export async function regenerarLink(form: FormData) {
@@ -48,6 +48,17 @@ export async function atualizarKit(form: FormData) {
     if (kit.previaTexto || kit.previaUrl) kit.status = "previa";
   }
   if (acao === "status") kit.status = (txt(form, "status") as typeof kit.status) ?? kit.status;
+  await sb.from("clientes").update({ observacoes: gravarKit(c?.observacoes, kit) }).eq("id", id);
+  revalidatePath("/admin/kit-cortesia");
+}
+
+export async function gerarCodigoPromo(form: FormData) {
+  const sb = await requireAdmin();
+  const id = txt(form, "id")!;
+  const { data: c } = await sb.from("clientes").select("observacoes").eq("id", id).single();
+  const kit = lerKit(c?.observacoes);
+  if (!kit) throw new Error("Cliente sem kit.");
+  kit.promo = novoCodigoPromo(); // código novo invalida o anterior
   await sb.from("clientes").update({ observacoes: gravarKit(c?.observacoes, kit) }).eq("id", id);
   revalidatePath("/admin/kit-cortesia");
 }
