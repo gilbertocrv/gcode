@@ -19,6 +19,7 @@ const MENU = [
   { href: "/admin/chaveiros", nome: "Chaveiros" },
   { href: "/admin/brindes", nome: "Brindes" },
   { href: "/admin/clientes", nome: "Clientes" },
+  { href: "/admin/kit-cortesia", nome: "Kit cortesia" },
   { href: "/admin/materiais", nome: "Materiais" },
   { href: "/admin/equipamentos", nome: "Equipamentos" },
   { href: "/admin/precificacao", nome: "Precificação" },
