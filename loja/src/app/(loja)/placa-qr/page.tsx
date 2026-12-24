@@ -12,9 +12,9 @@ export default function PlacaQr() {
         <h1 style={{ margin: "4px 0" }}>Placa QR de mesa e balcão, com arte grátis</h1>
         <p style={{ color: "#475569", maxWidth: 720 }}>
           Marque o QR que você quer — Pix, Instagram, WhatsApp ou cardápio —, preencha os dados,
-          escolha a cor e veja a prévia na hora. A placa é em MDF 10×15 cm, com arte colorida
-          laminada e corte no laser. A arte é grátis e você paga só a produção:
-          R$ 34,90 a unidade ou kit com 10 mesas por R$ 299,00.
+          escolha a cor e veja a prévia na hora. Pode imprimir direto, de graça, ou baixar a arte
+          em PNG 10×15 cm. Se quiser a placa pronta em MDF, com arte colorida laminada e corte
+          no laser, é R$ 34,90 a unidade ou kit com 10 mesas por R$ 299,00.
         </p>
         <Editor />
       </div>

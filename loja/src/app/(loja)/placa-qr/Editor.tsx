@@ -117,6 +117,90 @@ export default function Editor() {
     return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
   }, [tipo, tipoAtual, loja, chavePix, nomePix, cidadePix, instagram, whats, link, queroCardapio, chamadaFinal, cor, logoNome, kit]);
 
+  /** Arte final 10×15 cm a 300 dpi, pronta pra imprimir direto ou baixar. */
+  async function gerarArte(): Promise<string | null> {
+    if (!qr) return null;
+    const W = 1181, H = 1772;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    const carregar = (src: string) => new Promise<HTMLImageElement | null>((res) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+    ctx.fillStyle = "#FBF8F3";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = cor;
+    ctx.fillRect(0, 0, W, 470);
+    ctx.textAlign = "center";
+    let yNome = 300;
+    if (logoUrl) {
+      const logo = await carregar(logoUrl);
+      if (logo) {
+        const escala = Math.min(760 / logo.width, 240 / logo.height);
+        const dw = logo.width * escala, dh = logo.height * escala;
+        ctx.drawImage(logo, (W - dw) / 2, 56, dw, dh);
+        yNome = 56 + dh + 96;
+      }
+    }
+    ctx.fillStyle = "#FFFFFF";
+    let tam = 104;
+    ctx.font = `900 ${tam}px system-ui, sans-serif`;
+    while (ctx.measureText(loja.trim()).width > W - 140 && tam > 44) {
+      tam -= 6;
+      ctx.font = `900 ${tam}px system-ui, sans-serif`;
+    }
+    ctx.fillText(loja.trim(), W / 2, Math.min(yNome, 420), W - 120);
+    ctx.fillStyle = "#0E3A4F";
+    ctx.font = "900 84px system-ui, sans-serif";
+    ctx.fillText("Aponte a câmera", W / 2, 610, W - 120);
+    ctx.fillStyle = "#167C81";
+    ctx.font = "700 56px system-ui, sans-serif";
+    ctx.fillText(chamadaFinal, W / 2, 692, W - 120);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#D9502F";
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.roundRect((W - 760) / 2, 750, 760, 760, 52);
+    ctx.fill();
+    ctx.stroke();
+    const qrImg = await carregar(qr);
+    if (qrImg) ctx.drawImage(qrImg, (W - 680) / 2, 790, 680, 680);
+    ctx.fillStyle = "#D9502F";
+    ctx.font = "900 64px system-ui, sans-serif";
+    const rodape = tipo === "instagram" && instagram.trim() ? `@${instagram.trim().replace(/^@/, "")}`
+      : tipo === "whatsapp" && whats.trim() ? whats.trim()
+      : tipo === "pix" ? (nomePix.trim() || loja.trim())
+      : link.trim() || "Cardápio digital";
+    ctx.fillText(rodape, W / 2, 1620, W - 120);
+    ctx.fillStyle = "#167C81";
+    ctx.fillRect(0, H - 44, W, 44);
+    return c.toDataURL("image/png");
+  }
+
+  async function baixar() {
+    const arte = await gerarArte();
+    if (!arte) return;
+    const a = document.createElement("a");
+    a.href = arte;
+    a.download = `placa-qr-${loja.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "loja"}.png`;
+    a.click();
+  }
+
+  async function imprimir() {
+    const arte = await gerarArte();
+    if (!arte) return;
+    const janela = window.open("", "_blank");
+    if (!janela) { baixar(); return; }
+    janela.document.write(
+      `<!doctype html><html><head><title>Placa QR 10×15 cm</title><style>@page{size:A4;margin:10mm}body{margin:0;text-align:center}img{width:10cm;height:15cm}</style></head><body><img src="${arte}" onload="window.print()"></body></html>`
+    );
+    janela.document.close();
+  }
+
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 24, margin: "18px 0 44px" }}>
       <div>
@@ -193,10 +277,20 @@ export default function Editor() {
         </div>
 
         {pronto ? (
-          <a href={pedido} target="_blank" rel="noreferrer"
-            style={{ display: "inline-block", marginTop: 18, background: "#0E3A4F", color: "#fff", padding: "14px 20px", borderRadius: 12, fontWeight: 900, textDecoration: "none" }}>
-            Pedir essa placa no WhatsApp · {preco}
-          </a>
+          <div style={{ marginTop: 18, display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <button type="button" onClick={imprimir}
+              style={{ background: "#D9502F", color: "#fff", padding: "14px 20px", borderRadius: 12, fontWeight: 900, border: "none", cursor: "pointer", fontSize: 16 }}>
+              Imprimir agora (10×15 cm)
+            </button>
+            <button type="button" onClick={baixar}
+              style={{ background: "#fff", color: "#0E3A4F", padding: "14px 20px", borderRadius: 12, fontWeight: 900, border: "2px solid #0E3A4F", cursor: "pointer", fontSize: 16 }}>
+              Baixar arte PNG
+            </button>
+            <a href={pedido} target="_blank" rel="noreferrer"
+              style={{ display: "inline-block", background: "#0E3A4F", color: "#fff", padding: "14px 20px", borderRadius: 12, fontWeight: 900, textDecoration: "none" }}>
+              Quero a placa em MDF · {preco}
+            </a>
+          </div>
         ) : (
           <p style={{ marginTop: 18, color: "#64748b", fontSize: 14, fontWeight: 700 }}>
             Preencha o nome da loja e os dados do QR{tipo === "pix" ? ", conferindo a chave duas vezes," : ""} pra liberar o pedido.
