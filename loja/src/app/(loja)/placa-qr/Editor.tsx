@@ -66,7 +66,7 @@ export default function Editor() {
 
   const tipoAtual = TIPOS.find((t) => t.id === tipo)!;
   const chamadaFinal = chamada.trim() || tipoAtual.chamada;
-  const preco = kit === "dez" ? "R$ 299,00" : "R$ 34,90";
+  const preco = kit === "dez" ? "R$ 119,90" : "R$ 14,90";
 
   const destino = useMemo(() => {
     if (tipo === "pix") return chavePix.trim() ? pixPayload(chavePix, nomePix || loja, cidadePix) : "";
@@ -112,7 +112,7 @@ export default function Editor() {
       `Texto da placa: ${chamadaFinal}`,
       `Cor principal: ${cor}`,
       logoNome ? `Logo: ${logoNome} (vou enviar o arquivo nesta conversa)` : "Sem logo por enquanto",
-      kit === "dez" ? "Quantidade: kit com 10 mesas (R$ 299,00)" : "Quantidade: 1 placa (R$ 34,90)",
+      kit === "dez" ? "Quantidade: kit com 10 mesas (R$ 119,90)" : "Quantidade: 1 placa (R$ 14,90)",
       "Pode confirmar a prévia final, valor e prazo antes de produzir?",
     ].join("\n");
     return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
@@ -325,8 +325,8 @@ export default function Editor() {
 
         <span style={rot}>4. Quantidade</span>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-          <button type="button" style={chip(kit === "uma")} onClick={() => setKit("uma")}>1 placa · R$ 34,90</button>
-          <button type="button" style={chip(kit === "dez")} onClick={() => setKit("dez")}>Kit 10 mesas · R$ 299,00</button>
+          <button type="button" style={chip(kit === "uma")} onClick={() => setKit("uma")}>1 placa · R$ 14,90</button>
+          <button type="button" style={chip(kit === "dez")} onClick={() => setKit("dez")}>Kit 10 mesas · R$ 119,90</button>
         </div>
 
         <span style={rot}>5. Imprimir em casa: folha A4 cheia</span>
@@ -397,7 +397,7 @@ export default function Editor() {
           <div style={{ background: "#167C81", height: 14 }} />
         </div>
         <p style={{ color: "#475569", fontSize: 14, textAlign: "center" }}>
-          Placa 10×15 cm, arte colorida impressa e laminada. {kit === "dez" ? "Kit com 10 mesas · R$ 299,00" : "1 placa · R$ 34,90"} · arte grátis.
+          Placa 10×15 cm, arte colorida impressa e laminada. {kit === "dez" ? "Kit com 10 mesas · R$ 119,90" : "1 placa · R$ 14,90"} · arte grátis.
           {qr ? " Teste o QR da prévia com a câmera do celular." : ""}
         </p>
       </div>
