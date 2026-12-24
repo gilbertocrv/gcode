@@ -66,7 +66,7 @@ const SERVICOS = [
   },
   {
     nome: "Placa QR Pix e Instagram",
-    preco: "Arte grátis · laminada a partir de R$ 34,90",
+    preco: "Arte grátis · laminada a partir de R$ 14,90",
     desc: "Arte montada grátis e placa laminada para mesa e balcão. Marque Pix, Instagram, WhatsApp ou cardápio, preencha os dados e veja a prévia na hora.",
     href: "/placa-qr",
     cta: "Montar minha placa grátis",
@@ -168,7 +168,7 @@ export default function Grafica() {
               </article>
               <article style={{ border: "1px solid #e2e8f0", borderRadius: 16, padding: 20, background: "#fff" }}>
                 <h3 style={{ marginTop: 0 }}>🍽️ Cardápio Sempre Novo</h3>
-                <p style={{ color: "#475569" }}>Para restaurantes, lanchonetes e pousadas: cardápio digital com link e QR Code por R$ 29,90/mês, sem fidelidade. Implantação grátis fechando cardápio impresso + placa QR. Pedido cai direto no WhatsApp da loja. Placa de mesa laminada com QR Code R$ 34,90 un. · kit 10 mesas R$ 299,00: apontou a câmera, abriu o cardápio.</p>
+                <p style={{ color: "#475569" }}>Para restaurantes, lanchonetes e pousadas: cardápio digital com link e QR Code por R$ 29,90/mês, sem fidelidade. Implantação grátis fechando cardápio impresso + placa QR. Pedido cai direto no WhatsApp da loja. Placa de mesa laminada com QR Code R$ 14,90 un. · kit 10 mesas R$ 119,90: apontou a câmera, abriu o cardápio.</p>
                 <a className="btn wa" href={zap("Olá, G-Code! Quero conhecer o combo Cardápio Sempre Novo.")} target="_blank" rel="noopener" style={{ justifyContent: "center" }}>Quero o cardápio digital R$ 29,90/mês</a>
               </article>
             </div>

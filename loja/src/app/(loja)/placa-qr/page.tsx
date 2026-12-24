@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Editor from "./Editor";
 export const metadata: Metadata = {
   title: "Placa QR de mesa e balcão laminada · arte grátis · G-Code",
-  description: "Monte grátis sua placa QR laminada 10×15 cm: Pix, Instagram, WhatsApp ou cardápio, com sua logo e cores e prévia ao vivo. R$ 34,90 a unidade, kit com 10 mesas R$ 299,00. Você paga só a produção na G-Code.",
+  description: "Monte grátis sua placa QR laminada 10×15 cm: Pix, Instagram, WhatsApp ou cardápio, com sua logo e cores e prévia ao vivo. R$ 14,90 a unidade, kit com 10 mesas R$ 119,90. Você paga só a produção na G-Code.",
 };
 export default function PlacaQr() {
   return (
@@ -13,7 +13,7 @@ export default function PlacaQr() {
         <p style={{ color: "#475569", maxWidth: 720 }}>
           Marque o QR que você quer — Pix, Instagram, WhatsApp ou cardápio —, preencha os dados,
           escolha a cor e veja a prévia na hora. Pode imprimir direto, de graça, ou baixar a arte
-          em PNG 10×15 cm. Se quiser a placa pronta, impressa, laminada e recortada, é R$ 34,90 a unidade ou kit com 10 mesas por R$ 299,00.
+          em PNG 10×15 cm. Se quiser a placa pronta, impressa, laminada e recortada, é R$ 14,90 a unidade ou kit com 10 mesas por R$ 119,90.
         </p>
         <Editor />
       </div>
