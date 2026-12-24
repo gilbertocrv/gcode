@@ -61,6 +61,7 @@ export default function Editor() {
   const [logoUrl, setLogoUrl] = useState("");
   const [logoNome, setLogoNome] = useState("");
   const [kit, setKit] = useState<"uma" | "dez">("uma");
+  const [arranjo, setArranjo] = useState<"duas" | "quatro" | "grande">("quatro");
   const [qr, setQr] = useState<string | null>(null);
 
   const tipoAtual = TIPOS.find((t) => t.id === tipo)!;
@@ -181,22 +182,74 @@ export default function Editor() {
     return c.toDataURL("image/png");
   }
 
-  async function baixar() {
+  /** Folha A4 cheia (21×29,7 cm a 300 dpi) no arranjo escolhido, com linha de corte. */
+  async function gerarFolha(): Promise<string | null> {
     const arte = await gerarArte();
-    if (!arte) return;
+    if (!arte) return null;
+    const img = await new Promise<HTMLImageElement | null>((res) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = arte;
+    });
+    if (!img) return null;
+    const CM = 118.11;
+    const c = document.createElement("canvas");
+    c.width = 2480; c.height = 3508;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, c.width, c.height);
+    // x, y, largura, altura em cm; deitada = arte girada 90°
+    const pecas: { x: number; y: number; w: number; h: number; deitada?: boolean }[] =
+      arranjo === "duas"
+        ? [{ x: 0.5, y: 7.35, w: 10, h: 15 }, { x: 10.5, y: 7.35, w: 10, h: 15 }]
+        : arranjo === "quatro"
+          ? [
+              { x: 1, y: 0.6, w: 9.5, h: 14.25 }, { x: 10.5, y: 0.6, w: 9.5, h: 14.25 },
+              { x: 1, y: 14.85, w: 9.5, h: 14.25 }, { x: 10.5, y: 14.85, w: 9.5, h: 14.25 },
+            ]
+          : [
+              { x: 0.5, y: 0.5, w: 14, h: 21 },
+              { x: 14.5, y: 0.5, w: 7, h: 10.5 }, { x: 14.5, y: 11, w: 7, h: 10.5 },
+              { x: 0.5, y: 22.2, w: 9.8, h: 6.53, deitada: true }, { x: 10.7, y: 22.2, w: 9.8, h: 6.53, deitada: true },
+            ];
+    for (const p of pecas) {
+      const x = p.x * CM, y = p.y * CM, w = p.w * CM, h = p.h * CM;
+      if (p.deitada) {
+        ctx.save();
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(img, -h / 2, -w / 2, h, w);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, x, y, w, h);
+      }
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 10]);
+      ctx.strokeRect(x, y, w, h);
+      ctx.setLineDash([]);
+    }
+    return c.toDataURL("image/png");
+  }
+
+  async function baixar() {
+    const folha = await gerarFolha();
+    if (!folha) return;
     const a = document.createElement("a");
-    a.href = arte;
-    a.download = `placa-qr-${loja.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "loja"}.png`;
+    a.href = folha;
+    a.download = `placa-qr-folha-a4-${loja.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "loja"}.png`;
     a.click();
   }
 
   async function imprimir() {
-    const arte = await gerarArte();
-    if (!arte) return;
+    const folha = await gerarFolha();
+    if (!folha) return;
     const janela = window.open("", "_blank");
     if (!janela) { baixar(); return; }
     janela.document.write(
-      `<!doctype html><html><head><title>Placa QR 10×15 cm</title><style>@page{size:A4;margin:10mm}body{margin:0;text-align:center}img{width:10cm;height:15cm}</style></head><body><img src="${arte}" onload="window.print()"></body></html>`
+      `<!doctype html><html><head><title>Placa QR · folha A4</title><style>@page{size:A4;margin:0}body{margin:0}img{width:21cm;height:29.7cm;display:block}</style></head><body><img src="${folha}" onload="window.print()"></body></html>`
     );
     janela.document.close();
   }
@@ -276,15 +329,26 @@ export default function Editor() {
           <button type="button" style={chip(kit === "dez")} onClick={() => setKit("dez")}>Kit 10 mesas · R$ 299,00</button>
         </div>
 
+        <span style={rot}>5. Imprimir em casa: folha A4 cheia</span>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
+          <button type="button" style={chip(arranjo === "quatro")} onClick={() => setArranjo("quatro")}>4 placas 9,5×14,3</button>
+          <button type="button" style={chip(arranjo === "duas")} onClick={() => setArranjo("duas")}>2 placas 10×15</button>
+          <button type="button" style={chip(arranjo === "grande")} onClick={() => setArranjo("grande")}>1 grande 14×21 + 4 pequenas</button>
+        </div>
+        <p style={{ color: "#64748b", fontSize: 13 }}>
+          A folha sai com linha de corte tracejada: imprime, recorta e cola no MDF ou plastifica.
+          Na impressora, escolha papel A4 e escala 100% (sem “ajustar à página”).
+        </p>
+
         {pronto ? (
           <div style={{ marginTop: 18, display: "flex", flexWrap: "wrap", gap: 10 }}>
             <button type="button" onClick={imprimir}
               style={{ background: "#D9502F", color: "#fff", padding: "14px 20px", borderRadius: 12, fontWeight: 900, border: "none", cursor: "pointer", fontSize: 16 }}>
-              Imprimir agora (10×15 cm)
+              Imprimir folha A4 agora
             </button>
             <button type="button" onClick={baixar}
               style={{ background: "#fff", color: "#0E3A4F", padding: "14px 20px", borderRadius: 12, fontWeight: 900, border: "2px solid #0E3A4F", cursor: "pointer", fontSize: 16 }}>
-              Baixar arte PNG
+              Baixar folha A4 PNG
             </button>
             <a href={pedido} target="_blank" rel="noreferrer"
               style={{ display: "inline-block", background: "#0E3A4F", color: "#fff", padding: "14px 20px", borderRadius: 12, fontWeight: 900, textDecoration: "none" }}>
