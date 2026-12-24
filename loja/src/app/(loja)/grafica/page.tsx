@@ -67,9 +67,9 @@ const SERVICOS = [
   {
     nome: "Placa QR Pix e Instagram",
     preco: "Arte grátis · MDF a partir de R$ 34,90",
-    desc: "Arte montada grátis e placa gravada a laser para o balcão. Cliente aponta a câmera e paga ou segue a loja.",
-    href: zap("Olá, G-Code! Quero uma placa QR com arte grátis e impressão de vocês.\nQR de: Pix ou Instagram\nNome da loja:\nTamanho: balcão ou parede"),
-    cta: "Pedir placa QR",
+    desc: "Arte montada grátis e placa em MDF laminada para mesa e balcão. Marque Pix, Instagram, WhatsApp ou cardápio, preencha os dados e veja a prévia na hora.",
+    href: "/placa-qr",
+    cta: "Montar minha placa grátis",
   },
 ];
 
