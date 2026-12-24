@@ -336,7 +336,7 @@ export default function Editor() {
           <button type="button" style={chip(arranjo === "grande")} onClick={() => setArranjo("grande")}>1 grande 14×21 + 4 pequenas</button>
         </div>
         <p style={{ color: "#64748b", fontSize: 13 }}>
-          A folha sai com linha de corte tracejada: imprime, recorta e cola no MDF ou plastifica.
+          A folha sai com linha de corte tracejada: imprime e recorta na linha.
           Na impressora, escolha papel A4 e escala 100% (sem “ajustar à página”).
         </p>
 
@@ -352,7 +352,7 @@ export default function Editor() {
             </button>
             <a href={pedido} target="_blank" rel="noreferrer"
               style={{ display: "inline-block", background: "#0E3A4F", color: "#fff", padding: "14px 20px", borderRadius: 12, fontWeight: 900, textDecoration: "none" }}>
-              Quero a placa em MDF · {preco}
+              Quero a placa pronta laminada · {preco}
             </a>
           </div>
         ) : (
@@ -397,7 +397,7 @@ export default function Editor() {
           <div style={{ background: "#167C81", height: 14 }} />
         </div>
         <p style={{ color: "#475569", fontSize: 14, textAlign: "center" }}>
-          Placa MDF 10×15 cm, arte colorida laminada. {kit === "dez" ? "Kit com 10 mesas · R$ 299,00" : "1 placa · R$ 34,90"} · arte grátis.
+          Placa 10×15 cm, arte colorida impressa e laminada. {kit === "dez" ? "Kit com 10 mesas · R$ 299,00" : "1 placa · R$ 34,90"} · arte grátis.
           {qr ? " Teste o QR da prévia com a câmera do celular." : ""}
         </p>
       </div>
