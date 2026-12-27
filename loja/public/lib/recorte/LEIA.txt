@@ -1,0 +1,3 @@
+MediaPipe Selfie Segmentation 0.1.1675465747 (Google), licença Apache-2.0.
+https://www.npmjs.com/package/@mediapipe/selfie_segmentation
+Hospedado aqui para a foto do cliente ser recortada no próprio aparelho, sem sair para nenhum servidor.
