@@ -9,7 +9,7 @@ type Item = {
   // 3D
   pesoG: number; tempoH: number; filamentoKg: number;
   // laser
-  material: string; larguraCm: number; alturaCm: number; tempoMin: number; materialManual: number;
+  material: string; larguraCm: number; alturaCm: number; tempoMin: number; materialManual: number; argola: number; preset: boolean;
   // gráfica (preço de tabela) e comum
   precoTabela: number; acabamento: number; maoObraMin: number;
 };
@@ -43,10 +43,19 @@ const ESTIMATIVA_3D = [
 let seq = 1;
 const novoItem = (tipo: Tipo): Item => ({
   id: seq++, tipo, qtd: 1, pesoG: 45, tempoH: 2.5, filamentoKg: 91.68,
-  material: "mdf", larguraCm: 10, alturaCm: 10, tempoMin: 5, materialManual: 0,
+  material: "mdf", larguraCm: 10, alturaCm: 10, tempoMin: 5, materialManual: 0, argola: 0, preset: false,
   precoTabela: 14.9, acabamento: 0, maoObraMin: 5,
   nome: tipo === "3d" ? "Peça 3D" : tipo === "laser" ? "Peça no laser" : "Cardápio plastificado (un.)",
 });
+
+const novoPeDeGalinha = (): Item => ({
+  ...novoItem("laser"), nome: "Chaveiro pé de galinha (abridor alumínio)", qtd: 10,
+  material: "aluminio", tempoMin: 0.5, argola: 0, maoObraMin: 0, preset: true,
+});
+const KITS_PE_DE_GALINHA = [
+  { qtd: 10, preco: 29.9 }, { qtd: 20, preco: 54.9 },
+  { qtd: 50, preco: 119.9 }, { qtd: 100, preco: 219.9 },
+];
 
 type Props = {
   valorHora: number; horaLaser: number; hora3d: number; dasPeca: number;
@@ -78,7 +87,7 @@ export default function Orcamento(p: Props) {
       energia = it.tempoH * 0.15 * p.tarifaKwh;
     } else if (it.tipo === "laser") {
       material = it.material === "mdf" ? ((it.larguraCm * it.alturaCm) / 900) * 1.58
-        : it.material === "aluminio" ? 0.95 : it.materialManual;
+        : it.material === "aluminio" ? 0.95 + it.argola : it.materialManual;
       maquina = (it.tempoMin / 60) * p.horaLaser;
       energia = (it.tempoMin / 60) * p.potenciaKw * p.tarifaKwh;
     } else {
@@ -176,6 +185,7 @@ export default function Orcamento(p: Props) {
                   {N("Largura (cm)", it.larguraCm, (n) => muda(it.id, { larguraCm: n }))}
                   {N("Altura (cm)", it.alturaCm, (n) => muda(it.id, { alturaCm: n }))}
                 </>}
+                {it.material === "aluminio" && N("Argola (R$/un., 0 se não souber)", it.argola, (n) => muda(it.id, { argola: n }))}
                 {it.material === "manual" && N("Material (R$/un.)", it.materialManual, (n) => muda(it.id, { materialManual: n }))}
                 {N("Tempo de máquina (min/un.)", it.tempoMin, (n) => muda(it.id, { tempoMin: n }))}
               </>}
@@ -197,6 +207,12 @@ export default function Orcamento(p: Props) {
             <p className="mt-3 text-sm text-[var(--soft)]">
               Custo seu: <b>{formatBRL(custoUn)}/un.</b> · Preço: <b>{formatBRL(precoUn)}/un.</b> · Item: <b>{formatBRL(precoUn * it.qtd)}</b>
             </p>
+            {it.preset && (
+              <p className="mt-1 text-sm text-[var(--soft)]">
+                Comparando com o preço fechado: {KITS_PE_DE_GALINHA.map((k) => `kit ${k.qtd} = ${formatBRL(k.preco / k.qtd)}/un.`).join(" · ")}.
+                Acima é o calculado (blank R$ 0,95 + argola + gravação de 30 s); ajuste quantidade, argola e mão de obra.
+              </p>
+            )}
           </section>
         ))}
 
@@ -204,6 +220,7 @@ export default function Orcamento(p: Props) {
           <button type="button" className={btn2} onClick={() => setItens((xs) => [...xs, novoItem("3d")])}>+ Item 3D</button>
           <button type="button" className={btn2} onClick={() => setItens((xs) => [...xs, novoItem("laser")])}>+ Item laser</button>
           <button type="button" className={btn2} onClick={() => setItens((xs) => [...xs, novoItem("grafica")])}>+ Item gráfica</button>
+          <button type="button" className={btn2} onClick={() => setItens((xs) => [...xs, novoPeDeGalinha()])}>+ Chaveiro pé de galinha (laser calculado)</button>
         </div>
       </div>
 
