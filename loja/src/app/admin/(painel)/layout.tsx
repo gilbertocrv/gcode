@@ -23,6 +23,7 @@ const MENU = [
   { href: "/admin/materiais", nome: "Materiais" },
   { href: "/admin/equipamentos", nome: "Equipamentos" },
   { href: "/admin/precificacao", nome: "Precificação" },
+  { href: "/admin/orcamento", nome: "Orçamento" },
 ];
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
