@@ -44,6 +44,14 @@ const SERVICOS = [
     interno: true,
   },
   {
+    nome: "Sua foto gravada a laser",
+    preco: "Prévia grátis · copo térmico ou MDF",
+    desc: "Escolha a foto no celular, tire o fundo e veja como ela fica no copo antes de pedir. Tem também placa, coração e chaveiro em MDF.",
+    href: "/foto-copo",
+    cta: "Ver minha foto no copo",
+    interno: true,
+  },
+  {
     nome: "Adesivo e etiqueta",
     preco: "Arte grátis · cento a partir de R$ 24,90",
     desc: "Logo e texto viram adesivo para embalagem, pote, sacola e vitrine. Escolha tamanho, formato e quantidade.",

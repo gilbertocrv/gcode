@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Recorte from "@/components/loja/Recorte";
 import { WHATSAPP } from "@/lib/catalogo";
+import { aplicar, preparar } from "@/lib/recorte";
 
 type Formato = "retangulo" | "coracao" | "redondo";
 const FORMATOS: {id:Formato;nome:string;tamanhos:string[]}[] = [
@@ -28,7 +30,9 @@ function caminho(ctx:CanvasRenderingContext2D,f:Formato,w:number,h:number){
 
 export default function Editor(){
  const canvas=useRef<HTMLCanvasElement>(null);
- const [img,setImg]=useState<HTMLImageElement|null>(null);
+ const [foto,setFoto]=useState<HTMLCanvasElement|null>(null);
+ const [alfa,setAlfa]=useState<Uint8ClampedArray|null>(null);
+ const img=useMemo(()=>foto&&aplicar(foto,alfa),[foto,alfa]);
  const [arquivo,setArquivo]=useState("");
  const [formato,setFormato]=useState<Formato>("retangulo");
  const [tamanho,setTamanho]=useState(FORMATOS[0].tamanhos[1]);
@@ -60,13 +64,13 @@ export default function Editor(){
    const escala=Math.max(tmp.width/img.width,tmp.height/img.height)*(zoom/100);
    const dw=img.width*escala,dh=img.height*escala;
    const dx=(tmp.width-dw)*(posX/100),dy=(tmp.height-dh)*(posY/100);
-   t.fillStyle="#ddd";t.fillRect(0,0,360,360);t.drawImage(img,dx,dy,dw,dh);
+   t.fillStyle=alfa?"#fff":"#ddd";t.fillRect(0,0,360,360);t.drawImage(img,dx,dy,dw,dh);
    const dados=t.getImageData(0,0,360,360),p=dados.data;
    const cinza=new Float32Array(360*360);
    for(let i=0,j=0;i<p.length;i+=4,j++){
     let v=.299*p[i]+.587*p[i+1]+.114*p[i+2];
     v=((v-128)*(1+contraste/70))+128+brilho;
-    cinza[j]=Math.max(0,Math.min(255,v));
+    cinza[j]=p[i]===255&&p[i+1]===255&&p[i+2]===255&&alfa?255:Math.max(0,Math.min(255,v));
    }
    // Floyd–Steinberg: pontos pretos/brancos, leitura de queima do laser
    for(let y=0;y<360;y++)for(let x=0;x<360;x++){
@@ -98,22 +102,23 @@ export default function Editor(){
    ctx.beginPath();ctx.arc(w/2,42,25,0,Math.PI*2);ctx.strokeStyle="#94a3b8";ctx.lineWidth=10;ctx.stroke();
    ctx.beginPath();ctx.arc(w/2,72,13,0,Math.PI*2);ctx.fillStyle="#FBF8F3";ctx.fill();ctx.strokeStyle="#9a6a38";ctx.lineWidth=4;ctx.stroke();
   }
- },[img,formato,nome,contraste,brilho,zoom,posX,posY]);
+ },[img,alfa,formato,nome,contraste,brilho,zoom,posX,posY]);
 
  function escolher(e:React.ChangeEvent<HTMLInputElement>){
   const f=e.target.files?.[0]; if(!f)return;
   setArquivo(f.name);
   const url=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>setImg(im); im.src=url;
+  im.onload=()=>{setAlfa(null);setFoto(preparar(im));}; im.src=url;
  }
  const pedido=useMemo(()=>{
   const texto=["Olá, G-Code! Montei a prévia da minha foto gravada em MDF no site e quero a produção.",
    `Formato: ${formatoAtual.nome}`,`Tamanho: ${tamanho}`,
    nome.trim()?`Nome/texto: ${nome.trim()}`:null,
+   alfa?"Fundo da foto: retirado":null,
    arquivo?`Foto escolhida: ${arquivo} (vou enviar a foto original nesta conversa)`: "Vou enviar a foto original nesta conversa",
    "Pode confirmar valor e prazo antes de produzir?"].filter(Boolean).join("\n");
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
- },[formatoAtual,tamanho,nome,arquivo]);
+ },[formatoAtual,tamanho,nome,arquivo,alfa]);
 
  return <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))",gap:24,margin:"18px 0 44px"}}>
   <div>
@@ -122,6 +127,7 @@ export default function Editor(){
     <input type="file" accept="image/*" onChange={escolher} style={{display:"none"}} />
    </label>
    {arquivo&&<p style={{color:"#475569",fontSize:13}}>Foto: {arquivo}. Ela fica só no seu celular nesta prévia; envie a original no WhatsApp ao pedir.</p>}
+   {foto&&<Recorte foto={foto} alfa={alfa} aoMudar={setAlfa} />}
    <span style={rot}>Formato da peça</span>
    <div style={{display:"flex",flexWrap:"wrap",gap:7}}>{FORMATOS.map(f=><button key={f.id} type="button" style={chip(f.id===formato)} onClick={()=>setFormato(f.id)}>{f.nome}</button>)}</div>
    <span style={rot}>Tamanho</span>
