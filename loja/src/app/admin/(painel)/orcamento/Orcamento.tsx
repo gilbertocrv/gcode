@@ -121,6 +121,48 @@ export default function Orcamento(p: Props) {
     "Qualquer ajuste é só falar. Bora criar?",
   ].join("\n");
 
+
+  const baixarPdf = () => {
+    const esc = (t: string) => t.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    const linhasPdf: [string, number, boolean][] = [
+      ["G-Code \u00b7 Laser e Gr\u00e1fica", 20, true],
+      [`Or\u00e7amento${cliente ? ` para ${cliente}` : ""} \u00b7 ${hoje}`, 12, false],
+      ["", 12, false],
+      ...linhas.map((l): [string, number, boolean] => [`${l.it.qtd}x ${l.it.nome} - ${formatBRL(l.total)}`, 12, false]),
+      ["", 12, false],
+      [`Total: ${formatBRL(total)}`, 16, true],
+      [`Sinal de ${sinalPct}% para come\u00e7ar: ${formatBRL(sinal)} (restante na retirada)`, 12, false],
+      [`Prazo: ${prazoDias} dia(s) ap\u00f3s o sinal \u00b7 Or\u00e7amento v\u00e1lido por ${validadeDias} dias`, 12, false],
+      ["", 12, false],
+      ["Feito com capricho na G-Code. Bora criar?", 12, false],
+    ];
+    let y = 800;
+    const conteudo = linhasPdf.map(([t, tam, negrito]) => {
+      const cmd = `BT /${negrito ? "F2" : "F1"} ${tam} Tf 48 ${y} Td (${esc(t)}) Tj ET`;
+      y -= tam + 10; return cmd;
+    }).join("\n");
+    const objs = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>",
+      `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`,
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    ];
+    let pdf = "%PDF-1.4\n"; const offsets: number[] = [];
+    objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+    const xref = pdf.length;
+    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` +
+      offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("") +
+      `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    const bytes = new Uint8Array([...pdf].map((c) => c.charCodeAt(0) & 0xff));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `orcamento-g-code${cliente ? "-" + cliente.toLowerCase().replace(/[^a-z0-9]+/g, "-") : ""}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
   const N = (label: string, valor: number, onChange: (n: number) => void, step = "any") => (
     <label className={rotulo}>{label}
       <input type="number" inputMode="decimal" step={step} min="0" value={valor || ""}
@@ -266,7 +308,7 @@ export default function Orcamento(p: Props) {
         </div>
 
         <div className="grid gap-2 mt-4">
-          <button type="button" className={btn} onClick={() => window.print()}>Gerar PDF do orçamento</button>
+          <button type="button" className={btn} onClick={baixarPdf}>Baixar PDF do orçamento</button>
           <a className={`${btn2} text-center`} target="_blank" rel="noopener"
             href={`https://wa.me/?text=${encodeURIComponent(textoWhats)}`}>Mandar resumo no WhatsApp</a>
         </div>
