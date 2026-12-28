@@ -58,12 +58,13 @@ export default async function Precificacao() {
 
       <details className={`${cartao} mb-5`}>
         <summary className="cursor-pointer font-semibold">
-          Parâmetros · hora {formatBRL(d.valorHora)} · laser {formatBRL(d.maquinaHora)}/h · 3D {formatBRL(d.hora3d)}/h · laminação {formatBRL(d.horaLaminacao)}/h · DAS {formatBRL(d.dasPeca)}/peça · margem {pct(cfg.margem)}%
+          Parâmetros · hora {formatBRL(d.valorHora)} · laser {formatBRL(d.maquinaHora)}/h · 3D {formatBRL(d.hora3d)}/h · laminação {formatBRL(d.horaLaminacao)}/h · DAS {formatBRL(d.dasHora)}/h de produção · margem {pct(cfg.margem)}%
         </summary>
         <form action={salvarConfig} className="mt-4 grid gap-3 grid-cols-2 md:grid-cols-4">
           <h3 className="col-span-full font-semibold">MEI e sua hora</h3>
           {C("teto_mei", "Teto anual do MEI (R$)")}{C("das_mensal", "DAS mensal (R$)")}{C("valor_hora_fixo", "Valor da hora (R$) · vazio = pela retirada")}{C("horas_mes", "Horas disponíveis/mês")}
-          {C("parte_retirada", "Sua retirada (% do faturamento)", true)}{C("pecas_mes", "Peças por mês")}
+          {C("parte_retirada", "Sua retirada (% do faturamento)", true)}
+          <span className="text-sm text-[var(--soft)] self-end pb-2">DAS entra pelo tempo de produção: {formatBRL(cfg.das_mensal)} ÷ {cfg.horas_mes}h/mês = {formatBRL(d.dasHora)}/h.</span>
           <h3 className="col-span-full font-semibold mt-2">Máquina</h3>
           {C("tarifa_kwh", "Energia (R$/kWh)")}{C("potencia_kw", "Potência ligada (kW)")}{C("valor_laser", "Valor do laser (R$)")}
           {C("vida_laser_h", "Vida útil (horas)")}{C("manutencao_h", "Manutenção (R$/h)")}

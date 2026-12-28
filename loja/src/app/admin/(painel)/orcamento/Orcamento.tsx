@@ -12,6 +12,8 @@ type Item = {
   material: string; larguraCm: number; alturaCm: number; tempoMin: number; materialManual: number; argola: number; preset: boolean;
   // gráfica (preço de tabela) e comum
   precoTabela: number; acabamento: number; maoObraMin: number;
+  // tempo estimado de produção (min/un.) só pra ratear o DAS em item de tabela, sem tempo de máquina
+  tempoDasMin: number;
 };
 
 const FILAMENTOS = [
@@ -44,7 +46,7 @@ let seq = 1;
 const novoItem = (tipo: Tipo): Item => ({
   id: seq++, tipo, qtd: 1, pesoG: 45, tempoH: 2.5, filamentoKg: 91.68,
   material: "mdf", larguraCm: 10, alturaCm: 10, tempoMin: 5, materialManual: 0, argola: 0, preset: false,
-  precoTabela: 14.9, acabamento: 0, maoObraMin: 5,
+  precoTabela: 14.9, acabamento: 0, maoObraMin: 5, tempoDasMin: 5,
   nome: tipo === "3d" ? "Peça 3D" : tipo === "laser" ? "Peça no laser" : "Cardápio plastificado (un.)",
 });
 
@@ -58,7 +60,7 @@ const KITS_PE_DE_GALINHA = [
 ];
 
 type Props = {
-  valorHora: number; horaLaser: number; hora3d: number; dasPeca: number;
+  valorHora: number; horaLaser: number; hora3d: number; dasHora: number;
   margemPadrao: number; taxaPix: number; tarifaKwh: number; potenciaKw: number;
   mlComissao: number; mlFixo: number; shpPct: number; shpFixo: number;
 };
@@ -95,11 +97,17 @@ export default function Orcamento(p: Props) {
     }
     const falhaRs = (material + maquina) * (falha / 100);
     const maoObra = (it.maoObraMin / 60) * p.valorHora;
-    const custoUn = material + maquina + energia + falhaRs + it.acabamento + maoObra + p.dasPeca;
+    // DAS é mensal fixo: entra pelo tempo de produção, não por peça.
+    // 3D/laser usam o tempo de máquina + mão de obra; gráfica de tabela usa o tempo estimado editável.
+    const tempoProducaoMin = it.tipo === "3d" ? it.tempoH * 60 + it.maoObraMin
+      : it.tipo === "laser" ? it.tempoMin + it.maoObraMin
+      : it.tempoDasMin;
+    const das = (tempoProducaoMin / 60) * p.dasHora;
+    const custoUn = material + maquina + energia + falhaRs + it.acabamento + maoObra + das;
     const precoUn = it.tipo === "grafica" && it.precoTabela > 0
       ? it.precoTabela
       : custoUn / Math.max(0.05, 1 - margem / 100 - p.taxaPix / 100);
-    return { it, material, maquina, energia, falhaRs, maoObra, custoUn, precoUn, total: precoUn * it.qtd, custoTotal: custoUn * it.qtd };
+    return { it, material, maquina, energia, falhaRs, maoObra, das, tempoProducaoMin, custoUn, precoUn, total: precoUn * it.qtd, custoTotal: custoUn * it.qtd };
   }), [itens, falha, margem, p]);
 
   const totalCalculado = linhas.reduce((s, l) => s + l.total, 0);
@@ -108,8 +116,9 @@ export default function Orcamento(p: Props) {
   const sinal = total * (sinalPct / 100);
   const lucro = total * (1 - p.taxaPix / 100) - custoTotal;
   const precoMkt = (total + fixoMkt) / Math.max(0.05, 1 - taxaMkt / 100);
-  const soma = (k: "material" | "maquina" | "energia" | "falhaRs" | "maoObra") =>
+  const soma = (k: "material" | "maquina" | "energia" | "falhaRs" | "maoObra" | "das") =>
     linhas.reduce((s, l) => s + l[k] * l.it.qtd, 0);
+  const tempoProducaoH = linhas.reduce((s, l) => s + l.tempoProducaoMin * l.it.qtd, 0) / 60;
   const hoje = new Date().toLocaleDateString("pt-BR");
 
   const textoWhats = [
@@ -242,6 +251,7 @@ export default function Orcamento(p: Props) {
                 </label>
                 {N("Preço (R$/un.)", it.precoTabela, (n) => muda(it.id, { precoTabela: n }))}
                 {N("Custo material (R$/un.)", it.materialManual, (n) => muda(it.id, { materialManual: n }))}
+                {N("Tempo de produção p/ DAS (min/un.)", it.tempoDasMin, (n) => muda(it.id, { tempoDasMin: n }))}
               </>}
               {N("Acabamento (R$/un.)", it.acabamento, (n) => muda(it.id, { acabamento: n }))}
               {N("Mão de obra (min/un.)", it.maoObraMin, (n) => muda(it.id, { maoObraMin: n }))}
@@ -273,7 +283,7 @@ export default function Orcamento(p: Props) {
             [`Falha (${falha}%)`, soma("falhaRs")],
             ["Acabamento", linhas.reduce((s, l) => s + l.it.acabamento * l.it.qtd, 0)],
             ["Mão de obra", soma("maoObra")],
-            ["DAS", p.dasPeca * linhas.reduce((s, l) => s + l.it.qtd, 0)]] as [string, number][]).map(([k, v]) => (
+            [`DAS (${tempoProducaoH.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}h × ${formatBRL(p.dasHora)}/h)`, soma("das")]] as [string, number][]).map(([k, v]) => (
             <div key={k} className="flex justify-between"><dt className="text-[var(--soft)]">{k}</dt><dd className="tabular-nums">{formatBRL(v)}</dd></div>
           ))}
           <div className="flex justify-between border-t border-[var(--line)] pt-2 font-bold">
