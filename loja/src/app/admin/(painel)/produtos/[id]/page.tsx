@@ -10,9 +10,9 @@ import Compartilhar from "@/components/Compartilhar";
 import { fotoUrl, formatBRL } from "@/lib/format";
 import { btn2 } from "@/components/admin/ui";
 
-export default async function EditarProduto({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: string }> }) {
+export default async function EditarProduto({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: string; erro?: string }> }) {
   const { id } = await params;
-  const { novo } = await searchParams;
+  const { novo, erro } = await searchParams;
   const sb = await requireAdmin();
   const [{ data: p }, { data: custos }, { data: fotos }, { data: categorias }, { count: vendas }, { data: materiais }, { data: caixas }] = await Promise.all([
     sb.from("produtos").select("*").eq("id", id).maybeSingle(),
@@ -31,6 +31,7 @@ export default async function EditarProduto({ params, searchParams }: { params: 
         <Link href="/" target="_blank" className="text-sm underline">Ver na loja ↗</Link>
       </Topo>
       {novo && <p className="mb-4 rounded-xl bg-[var(--sel)] p-3 text-sm">Produto criado. Agora adicione as fotos.</p>}
+      {erro && <p className="mb-4 rounded-xl bg-red-100 p-3 text-sm text-red-900">{erro}</p>}
 
       <section className={`${cartao} mb-5 flex flex-wrap items-center gap-3`}>
         <div className="flex-1 min-w-[220px]">

@@ -56,13 +56,27 @@ export async function salvarProduto(form: FormData) {
   }
 
   let produtoId = id;
+  // Erro do banco volta pra tela (throw em produção vira "Application error" sem a causa).
+  const falhar = (e: { code?: string; message: string; details?: string | null }): never => {
+    console.error("salvarProduto:", e);
+    const msg = e.code === "23505" && /slug/.test(`${e.message} ${e.details ?? ""}`)
+      ? "Já existe um produto com esse endereço (slug)."
+      : `Não salvou: ${e.message}${e.details ? ` (${e.details})` : ""}${e.code ? ` [${e.code}]` : ""}`;
+    redirect(`${produtoId ? `/admin/produtos/${produtoId}` : "/admin/produtos/novo"}?erro=${encodeURIComponent(msg)}`);
+  };
+
   if (id) {
     const { error } = await sb.from("produtos").update(dados).eq("id", id);
-    if (error) throw new Error(error.code === "23505" ? "Já existe um produto com esse endereço (slug)." : error.message);
+    if (error) falhar(error);
   } else {
-    const { data, error } = await sb.from("produtos").insert(dados).select("id").single();
-    if (error) throw new Error(error.code === "23505" ? "Já existe um produto com esse endereço (slug)." : error.message);
-    produtoId = data.id;
+    // O código GC sai de uma sequência; se ela ficou atrás dos códigos já usados,
+    // cada tentativa consome um número — repete até passar da colisão.
+    for (let tentativa = 0; ; tentativa++) {
+      const { data, error } = await sb.from("produtos").insert(dados).select("id").single();
+      if (!error) { produtoId = data.id; break; }
+      const colisaoCodigo = error.code === "23505" && /codigo/.test(`${error.message} ${error.details ?? ""}`);
+      if (!colisaoCodigo || tentativa >= 300) falhar(error);
+    }
   }
 
   const custos = {
@@ -84,7 +98,7 @@ export async function salvarProduto(form: FormData) {
     notas: txt(form, "notas"),
   };
   const { error: e2 } = await sb.from("produto_custos").upsert(custos);
-  if (e2) throw new Error(e2.message);
+  if (e2) falhar(e2);
 
   revalidatePath("/admin/produtos");
   revalidatePath("/admin/precificacao");
