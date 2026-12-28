@@ -62,11 +62,13 @@ export const numCfg = (c: Record<string, unknown>) =>
 export function derivados(c: Config) {
   const faturamentoMes = c.teto_mei / 12;
   const valorHora = c.valor_hora_fixo && c.valor_hora_fixo > 0 ? c.valor_hora_fixo : (faturamentoMes * c.parte_retirada) / c.horas_mes;
-  const dasPeca = c.das_mensal / c.pecas_mes;
+  // DAS é mensal fixo: rateia pela hora de produção (mensal ÷ horas/mês),
+  // não por peça — por peça, lote grande pagava DAS muitas vezes.
+  const dasHora = c.horas_mes > 0 ? c.das_mensal / c.horas_mes : 0;
   const maquinaHora = c.hora_laser && c.hora_laser > 0 ? c.hora_laser : c.tarifa_kwh * c.potencia_kw + c.valor_laser / c.vida_laser_h + c.manutencao_h;
   const hora3d = c.hora_3d ?? 0;
   const horaLaminacao = c.hora_laminacao ?? 0;
-  return { faturamentoMes, valorHora, dasPeca, maquinaHora, hora3d, horaLaminacao };
+  return { faturamentoMes, valorHora, dasHora, maquinaHora, hora3d, horaLaminacao };
 }
 
 const n = (v: unknown) => (v == null || v === "" ? 0 : Number(v));
@@ -77,9 +79,11 @@ export function custoPeca(c: Config, p: CustoProduto) {
   const m2 = p.material_custo && p.material_largura && p.material_altura
     ? n(p.material_custo) / ((n(p.material_largura) * n(p.material_altura)) / 10000) : 0;
   const material = m2 * (n(p.largura_cm) * n(p.altura_cm)) / 10000 * Math.max(1, n(p.camadas)) * (1 + c.perda);
+  // Tempo de produção da peça (máquina + 3D + laminação + mão de obra) paga o DAS por hora.
+  const tempoProducaoMin = n(p.tempo_maquina_min) + n(p.tempo_3d_min) + n(p.tempo_laminacao_min) + n(p.tempo_mao_obra_min);
   return material + n(p.extras) + n(p.caixa_custo) + (n(p.tempo_maquina_min) / 60) * d.maquinaHora
     + (n(p.tempo_3d_min) / 60) * d.hora3d + (n(p.tempo_laminacao_min) / 60) * d.horaLaminacao
-    + (n(p.tempo_mao_obra_min) / 60) * d.valorHora + d.dasPeca;
+    + (n(p.tempo_mao_obra_min) / 60) * d.valorHora + (tempoProducaoMin / 60) * d.dasHora;
 }
 
 export function precos(c: Config, custo: number) {

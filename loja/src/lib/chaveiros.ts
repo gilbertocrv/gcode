@@ -22,7 +22,9 @@ export function orcar(cfg: ConfigChav, f: Formato, qtd: number, o: Opcoes) {
   const porFolha = f.custo_folha * (1 + cfg.perda) + f.impressao_folha
     + (f.maquina_min / 60) * d.maquinaHora + (f.mao_obra_min / 60) * d.valorHora;
   const porPeca = cfg.chav_argola + (o.saco ? cfg.chav_saco : 0) + (cfg.chav_montagem_min / 60) * d.valorHora;
-  const custo = q ? folhas * porFolha + q * porPeca + d.dasPeca : 0;
+  // DAS por tempo de produção: (máquina + mão de obra por folha + montagem por peça) × DAS/hora.
+  const tempoProducaoMin = folhas * (f.maquina_min + f.mao_obra_min) + q * cfg.chav_montagem_min;
+  const custo = q ? folhas * porFolha + q * porPeca + (tempoProducaoMin / 60) * d.dasHora : 0;
   const taxa = o.pagamento === "pix" ? cfg.taxa_pix : cfg.taxa_cartao;
   const arte = o.arteNova && q ? cfg.chav_arte_nova : 0;
   const total = q ? fim90(custo / (1 - taxa - cfg.margem)) + arte : 0;

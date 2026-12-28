@@ -22,7 +22,7 @@ export default async function OrcamentoPage() {
         valorHora={d.valorHora}
         horaLaser={d.maquinaHora}
         hora3d={d.hora3d}
-        dasPeca={d.dasPeca}
+        dasHora={d.dasHora}
         margemPadrao={cfg.margem * 100}
         taxaPix={cfg.taxa_pix * 100}
         tarifaKwh={cfg.tarifa_kwh}
