@@ -74,6 +74,9 @@ export default function Orcamento(p: Props) {
   const [prazoDias, setPrazoDias] = useState(3);
   const [validadeDias, setValidadeDias] = useState(7);
   const [precoManual, setPrecoManual] = useState("");
+  // Valor mínimo do pedido: padrão = 1h mínima de produção (mão de obra + DAS/hora), arredondado pra cima. Editável.
+  const minimoSugerido = Math.ceil(p.valorHora + p.dasHora);
+  const [valorMinimo, setValorMinimo] = useState(minimoSugerido);
   const [taxaMkt, setTaxaMkt] = useState(Math.round(p.mlComissao));
   const [fixoMkt, setFixoMkt] = useState(p.mlFixo);
 
@@ -112,7 +115,9 @@ export default function Orcamento(p: Props) {
 
   const totalCalculado = linhas.reduce((s, l) => s + l.total, 0);
   const custoTotal = linhas.reduce((s, l) => s + l.custoTotal, 0);
-  const total = precoManual !== "" ? num(precoManual) : totalCalculado;
+  // Abaixo do mínimo, cobra o mínimo (preço manual digitado por ele continua mandando).
+  const aplicadoMinimo = precoManual === "" && totalCalculado > 0 && totalCalculado < Math.max(0, valorMinimo);
+  const total = precoManual !== "" ? num(precoManual) : Math.max(totalCalculado, aplicadoMinimo ? Math.max(0, valorMinimo) : 0);
   const sinal = total * (sinalPct / 100);
   const lucro = total * (1 - p.taxaPix / 100) - custoTotal;
   const precoMkt = (total + fixoMkt) / Math.max(0.05, 1 - taxaMkt / 100);
@@ -301,6 +306,18 @@ export default function Orcamento(p: Props) {
           <input inputMode="decimal" value={precoManual} placeholder={totalCalculado.toFixed(2).replace(".", ",")}
             onChange={(e) => setPrecoManual(e.target.value)} className={campo} />
         </label>
+        <div className="mt-3">
+          {N("Valor mínimo do pedido (R$)", valorMinimo, setValorMinimo)}
+          <p className="text-xs text-[var(--soft)] mt-1">
+            Base do padrão: 1h mínima de produção = mão de obra {formatBRL(p.valorHora)}/h + DAS {formatBRL(p.dasHora)}/h
+            = {formatBRL(p.valorHora + p.dasHora)}, arredondado pra {formatBRL(minimoSugerido)}. Pode mudar.
+          </p>
+          {aplicadoMinimo && (
+            <p className="text-sm font-bold mt-1" style={{ color: "var(--coral)" }}>
+              Aplicado valor mínimo: calculado {formatBRL(totalCalculado)} → cobra {formatBRL(total)}.
+            </p>
+          )}
+        </div>
         <p className="mt-3 text-2xl font-bold">Total {formatBRL(total)}</p>
         <p className="text-sm text-[var(--soft)]">Sinal de {sinalPct}%: {formatBRL(sinal)} · Prazo {prazoDias} dia(s) · Validade {validadeDias} dias</p>
 
