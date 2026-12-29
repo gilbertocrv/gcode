@@ -5,7 +5,7 @@ import { formatBRL, fotoUrl, precoTexto, STATUS_LABEL } from "@/lib/format";
 import { useCarrinho } from "./Carrinho";
 import Compartilhar from "@/components/Compartilhar";
 
-export default function ProdutoCard({ p }: { p: Produto }) {
+export default function ProdutoCard({ p, descricaoCompleta = false }: { p: Produto; descricaoCompleta?: boolean }) {
   const { pedido, muda } = useCarrinho();
   const img = fotoUrl([...p.produto_imagens].sort((a, b) => a.ordem - b.ordem)[0]);
   const q = pedido[p.id] ?? 0;
@@ -52,7 +52,11 @@ export default function ProdutoCard({ p }: { p: Produto }) {
         {(p.marca || p.compatibilidade) && (
           <p style={{ fontSize: 13 }}>{[p.marca, p.compatibilidade].filter(Boolean).join(" · ")}</p>
         )}
-        {p.descricao && <p className="desc">{p.descricao}</p>}
+        {p.descricao && (
+          <p className="desc" style={descricaoCompleta ? { display: "block", overflow: "visible" } : undefined}>
+            {p.descricao}
+          </p>
+        )}
         {p.personalizacao_url && (
           <a className="mk" href={p.personalizacao_url} target={p.personalizacao_url.includes("wa.me") ? "_blank" : undefined} rel="noopener">
             {p.personalizacao_url.includes("wa.me") ? "Personalizar com nome e data no WhatsApp →" : "Crie o seu agora →"}
